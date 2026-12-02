@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Budget</title>
+<style>
+:root{
+  --bg:#0b0d12; --karte:#141821; --karte2:#1b2030; --rand:#262d3f;
+  --text:#e8ecf4; --leise:#8b95ab; --akzent:#34d399; --akzent2:#0f3d30;
+  --rot:#fb7185; --gelb:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-top:env(safe-area-inset-top);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rand)}
+header h1{margin:0;font-size:18px;letter-spacing:.3px}
+header h1 span{color:var(--akzent)}
+#status{border:1px solid var(--rand);background:var(--karte);color:var(--leise);border-radius:999px;padding:6px 12px;font-size:13px}
+#status.ok{color:var(--akzent);border-color:#1d5c47}
+#status.off{color:var(--gelb);border-color:#6b5316}
+#status.sync{color:#7dd3fc;border-color:#1e4a63}
+main{max-width:560px;margin:0 auto;padding:14px}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:16px;padding:14px;margin-bottom:12px}
+.karte.hero{background:linear-gradient(160deg,#10281f 0%,var(--karte) 70%);border-color:#1d5c47}
+.klein{font-size:13px;color:var(--leise)}
+.gross{font-size:40px;font-weight:800;letter-spacing:-.5px;margin:4px 0}
+.gross.neg{color:var(--rot)}
+.zeile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rand)}
+.zeile:last-child{border-bottom:0}
+.balken{background:var(--akzent);height:6px;border-radius:3px;margin:0 0 6px;opacity:.85}
+label{display:block;font-size:13px;color:var(--leise);margin:10px 0 4px}
+input,select{width:100%;padding:13px 12px;font-size:16px;color:var(--text);background:var(--karte2);border:1px solid var(--rand);border-radius:12px;outline:none}
+input:focus,select:focus{border-color:var(--akzent)}
+input[type=date]{color-scheme:dark}
+input.betrag{font-size:30px;font-weight:700;text-align:center;padding:16px 12px}
+button{font:inherit;color:var(--text)}
+.knopf{width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#04140d;background:var(--akzent);border:0;border-radius:12px}
+.knopf:active{filter:brightness(.85)}
+.knopf.grau{background:var(--karte2);color:var(--text);border:1px solid var(--rand)}
+.knopf.rot{background:#3a1820;color:var(--rot);border:1px solid #5b2431}
+.klein-knopf{padding:8px 14px;font-size:14px;background:var(--karte2);border:1px solid var(--rand);border-radius:10px}
+.klein-knopf.rot{color:var(--rot);border-color:#5b2431}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{padding:10px 14px;font-size:15px;background:var(--karte2);border:1px solid var(--rand);border-radius:999px}
+.chip.an{background:var(--akzent2);border-color:var(--akzent);color:var(--akzent);font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--karte2);border:1px solid var(--rand);font-size:12px;color:var(--leise)}
+.warte{color:var(--gelb)}
+.fixzeile{display:grid;grid-template-columns:1fr 96px auto;gap:8px;margin-bottom:8px;align-items:center}
+.fixzeile input{padding:11px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(11,13,18,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--rand);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 2px 8px;background:none;border:0;color:var(--leise);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .ik{font-size:21px;line-height:1}
+nav button.aktiv{color:var(--akzent)}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
+  background:#10281f;border:1px solid var(--akzent);color:var(--akzent);padding:10px 18px;border-radius:999px;font-size:15px;
+  transition:all .25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+#toast.zeigt{opacity:1;transform:translateX(-50%) translateY(0)}
+hr{border:0;border-top:1px solid var(--rand);margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mein <span>Budget</span></h1>
+  <button id="status" data-a="sync" type="button">…</button>
+</header>
+<main id="inhalt"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+var KAT = ['Essen', 'Tabak', 'Getränke', 'Kaugummi', 'Geschenke', 'Sonstiges'];
+var K_DATEN = 'budget2_daten', K_QUEUE = 'budget2_queue', K_SEQ = 'budget2_seq', K_SERVER = 'budget2_server';
+var server = (localStorage.getItem(K_SERVER) || '').replace(/\/+$/, '');
+function apiUrl(p) { return server + p; }
+
+var daten = laden(K_DATEN, null);
+var queue = laden(K_QUEUE, []);
+var seq = parseInt(localStorage.getItem(K_SEQ) || '0', 10);
+var tab = 'uebersicht', editId = null, fixListe = [];
+var entwurf = { datum: '', kategorie: KAT[0], betrag: '', notiz: '' };
+var syncLaeuft = false, nochmal = false, verbindung = 'unbekannt', letzterSync = 0, toastTimer = null;
+
+// ---------------------------------------------------------------- Hilfsfunktionen
+function laden(key, std) {
+  try { var v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? std : v; } catch (e) { return std; }
+}
+function sichern() {
+  try {
+    localStorage.setItem(K_DATEN, JSON.stringify(daten));
+    localStorage.setItem(K_QUEUE, JSON.stringify(queue));
+    localStorage.setItem(K_SEQ, String(seq));
+  } catch (e) { /* Speicher voll oder gesperrt */ }
+}
+function heute() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function euro(x) { return Number(x).toFixed(2).replace('.', ',') + ' €'; }
+function neueId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function el(id) { return document.getElementById(id); }
+function zahl(s) { var n = parseFloat(String(s).replace(',', '.')); return isNaN(n) ? NaN : n; }
+function datumSchoen(s) { var t = String(s).split('-'); return t.length === 3 ? t[2] + '.' + t[1] + '.' + t[0] : s; }
+function toast(text) {
+  var t = el('toast'); t.textContent = text; t.className = 'zeigt';
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = ''; }, 2200);
+}
+function standard() {
+  return { einstellungen: { startguthaben: 400, enddatum: '2027-01-04' }, fixkosten: [], ausgaben: [], geloescht: [] };
+}
+
+// Übernahme alter Daten (frühere Version der App), damit auf dem Handy nichts verloren geht
+function migrieren() {
+  if (daten) { return; }
+  var alt = laden('cache', null), wartendAlt = laden('wartend', []);
+  daten = alt && alt.ausgaben ? alt : standard();
+  daten.geloescht = daten.geloescht || [];
+  wartendAlt.forEach(function (a) { queue.push({ q: ++seq, op: 'add', a: a }); });
+  sichern();
+}
+migrieren();
+
+// ---------------------------------------------------------------- Änderungen (gleiche Regeln wie auf dem Server)
+function anwenden(d, op) {
+  d.geloescht = d.geloescht || [];
+  if (op.op === 'add' || op.op === 'edit') {
+    var a = op.a;
+    if (d.geloescht.indexOf(a.id) >= 0) { return; }
+    for (var i = 0; i < d.ausgaben.length; i++) { if (d.ausgaben[i].id === a.id) { d.ausgaben[i] = a; return; } }
+    d.ausgaben.push(a);
+  } else if (op.op === 'del') {
+    d.ausgaben = d.ausgaben.filter(function (x) { return x.id !== op.id; });
+    if (d.geloescht.indexOf(op.id) < 0) { d.geloescht.push(op.id); }
+  } else if (op.op === 'fix') {
+    d.fixkosten = op.liste;
+  } else if (op.op === 'einst') {
+    d.einstellungen = { startguthaben: op.e.startguthaben, enddatum: op.e.enddatum };
+  }
+}
+
+function aendern(op) {
+  op.q = ++seq;
+  if (op.op === 'fix' || op.op === 'einst') {      // nur die letzte Fassung merken
+    queue = queue.filter(function (x) { return x.op !== op.op; });
+  }
+  anwenden(daten, op);
+  queue.push(op);
+  sichern();
+  sync();
+}
+
+function wartendeIds() {
+  var m = {};
+  queue.forEach(function (o) { if (o.a) { m[o.a.id] = 1; } });
+  return m;
+}
+
+// ---------------------------------------------------------------- Abgleich mit dem PC
+function mitZeitlimit(pfad, opt, ms) {
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, ms);
+  if (ctrl) { opt.signal = ctrl.signal; }
+  return fetch(pfad, opt).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+}
+
+async function sync() {
+  if (syncLaeuft) { nochmal = true; return; }
+  syncLaeuft = true; setStatus();
+  var gesendet = queue.slice();
+  try {
+    var r = await mitZeitlimit(apiUrl('/api/sync'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ops: gesendet.map(function (o) { var k = {}; for (var p in o) { if (p !== 'q') { k[p] = o[p]; } } return k; }) })
+    }, 8000);
+    if (!r.ok) { throw new Error('HTTP ' + r.status); }
+    var antwort = await r.json();
+    var weg = {}; gesendet.forEach(function (o) { weg[o.q] = 1; });
+    queue = queue.filter(function (o) { return !weg[o.q]; });
+    daten = antwort.daten;
+    queue.forEach(function (o) { anwenden(daten, o); });   // noch nicht gesendete Änderungen bleiben sichtbar
+    verbindung = 'ok'; letzterSync = Date.now();
+    sichern();
+    if (tab === 'uebersicht' || tab === 'liste') { zeige(); }
+  } catch (e) {
+    verbindung = 'offline';
+  }
+  syncLaeuft = false; setStatus();
+  if (nochmal) { nochmal = false; if (queue.length && verbindung === 'ok') { sync(); } }
+}
+
+function setStatus() {
+  var s = el('status'), n = queue.length, t, k;
+  if (syncLaeuft) { t = '↻ gleiche ab …'; k = 'sync'; }
+  else if (verbindung === 'ok') { t = n ? '● ' + n + ' wartend' : '● synchron'; k = 'ok'; }
+  else if (verbindung === 'offline') { t = '● offline' + (n ? ' · ' + n + ' wartend' : ''); k = 'off'; }
+  else { t = n ? '● ' + n + ' wartend' : '● …'; k = ''; }
+  s.textContent = t; s.className = k;
+}
+
+// ---------------------------------------------------------------- Berechnung
+function rechne() {
+  var e = daten.einstellungen, fix = 0, aus = 0;
+  daten.fixkosten.forEach(function (f) { fix += Number(f.betrag) || 0; });
+  daten.ausgaben.forEach(function (a) { aus += Number(a.betrag) || 0; });
+  var rest = e.startguthaben - fix - aus;
+  var tage = Math.max(1, Math.round((new Date(e.enddatum) - new Date(heute())) / 86400000) + 1);
+  return { fix: fix, aus: aus, rest: rest, tage: tage, proTag: rest / tage, proWoche: rest / tage * 7 };
+}
+
+// ---------------------------------------------------------------- Ansichten
+function viewUebersicht() {
+  var r = rechne(), kat = {};
+  daten.ausgaben.forEach(function (a) { kat[a.kategorie] = (kat[a.kategorie] || 0) + a.betrag; });
+  var arr = Object.keys(kat).map(function (k) { return [k, kat[k]]; }).sort(function (x, y) { return y[1] - x[1]; });
+  var max = arr.length ? arr[0][1] : 1;
+  var h = '<div class="karte hero"><div class="klein">Noch übrig bis ' + esc(datumSchoen(daten.einstellungen.enddatum)) + '</div>' +
+    '<div class="gross' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div><div class="klein">nach Fixkosten und Ausgaben</div></div>';
+  h += '<div class="karte">' +
+    '<div class="zeile"><span>Pro Tag</span><b>' + euro(r.proTag) + '</b></div>' +
+    '<div class="zeile"><span>Pro Woche</span><b>' + euro(r.proWoche) + '</b></div>' +
+    '<div class="zeile"><span>Tage übrig</span><b>' + r.tage + '</b></div>' +
+    '<div class="zeile"><span class="klein">Fixkosten</span><span>' + euro(r.fix) + '</span></div>' +
+    '<div class="zeile"><span class="klein">Bisher ausgegeben</span><span>' + euro(r.aus) + '</span></div></div>';
+  h += '<div class="karte"><b>Wo geht das Geld hin?</b><div style="margin-top:8px">';
+  if (!arr.length) { h += '<div class="klein">Noch keine Ausgaben.</div>'; }
+  arr.forEach(function (p) {
+    h += '<div class="zeile" style="border:0;padding:6px 0 3px"><span>' + esc(p[0]) + '</span><span>' + euro(p[1]) + '</span></div>' +
+      '<div class="balken" style="width:' + Math.max(3, Math.round(p[1] / max * 100)) + '%"></div>';
+  });
+  h += '</div></div>';
+  if (!server && /github\.io$/.test(location.hostname)) { h += '<div class="karte klein warte">Noch keine Server-Adresse eingetragen – die Einträge bleiben vorerst nur auf diesem Handy. Unter „Mehr“ die Adresse deines PCs eintragen.</div>'; }
+  if (queue.length) { h += '<div class="klein warte" style="text-align:center">' + queue.length + ' Eintrag/Einträge werden gesendet, sobald der PC erreichbar ist.</div>'; }
+  return h;
+}
+
+function viewEintragen() {
+  var a = entwurf;
+  if (editId) {
+    var f = daten.ausgaben.filter(function (x) { return x.id === editId; })[0];
+    if (f) { a = { datum: f.datum, kategorie: f.kategorie, betrag: String(f.betrag).replace('.', ','), notiz: f.notiz || '' }; }
+  }
+  var chips = KAT.map(function (k) {
+    return '<button type="button" class="chip' + (k === a.kategorie ? ' an' : '') + '" data-a="kat" data-i="' + esc(k) + '">' + esc(k) + '</button>';
+  }).join('');
+  return '<div class="karte"><b>' + (editId ? 'Ausgabe bearbeiten' : 'Neue Ausgabe') + '</b>' +
+    '<label>Betrag in €</label><input class="betrag" id="b" inputmode="decimal" placeholder="0,00" value="' + esc(a.betrag) + '">' +
+    '<label>Kategorie</label><div class="chips" id="chips">' + chips + '</div>' +
+    '<label>Notiz (optional)</label><input id="n" value="' + esc(a.notiz) + '" placeholder="z. B. Netto">' +
+    '<label>Datum</label><input type="date" id="d" value="' + esc(a.datum || heute()) + '">' +
+    '<button class="knopf" type="button" data-a="speichern">Speichern</button>' +
+    (editId ? '<button class="knopf grau" type="button" data-a="abbruch">Abbrechen</button>' : '') + '</div>';
+}
+
+function viewListe() {
+  var l = daten.ausgaben.slice().sort(function (x, y) { return x.datum === y.datum ? (x.id < y.id ? 1 : -1) : (x.datum < y.datum ? 1 : -1); });
+  if (!l.length) { return '<div class="karte klein">Noch keine Ausgaben.</div>'; }
+  var warte = wartendeIds();
+  return l.map(function (a) {
+    return '<div class="karte"><div class="zeile" style="border:0;padding:0"><b style="font-size:20px">' + euro(a.betrag) + '</b>' +
+      '<span class="klein">' + esc(datumSchoen(a.datum)) + '</span></div>' +
+      '<div style="margin:6px 0 10px"><span class="pill">' + esc(a.kategorie) + '</span> ' + esc(a.notiz || '') +
+      (warte[a.id] ? ' <span class="warte">⏳ wartet</span>' : '') + '</div>' +
+      '<div style="display:flex;gap:8px"><button class="klein-knopf" type="button" data-a="bearbeiten" data-i="' + esc(a.id) + '">Bearbeiten</button>' +
+      '<button class="klein-knopf rot" type="button" data-a="loeschen" data-i="' + esc(a.id) + '">Löschen</button></div></div>';
+  }).join('');
+}
+
+function viewFix() {
+  var h = '<div class="karte"><b>Fixkosten</b><div class="klein" style="margin:4px 0 12px">Werden vom Guthaben abgezogen. Schon bezahlte Posten hier entfernen.</div>';
+  fixListe.forEach(function (f, i) {
+    h += '<div class="fixzeile"><input id="fn' + i + '" value="' + esc(f.name) + '" placeholder="Name">' +
+      '<input id="fb' + i + '" inputmode="decimal" value="' + esc(String(f.betrag).replace('.', ',')) + '">' +
+      '<button class="klein-knopf rot" type="button" data-a="fixweg" data-i="' + i + '">✕</button></div>';
+  });
+  h += '<button class="knopf grau" type="button" data-a="fixplus">+ Posten</button>' +
+    '<button class="knopf" type="button" data-a="fixsave">Speichern</button></div>';
+  return h;
+}
+
+function viewEinst() {
+  var e = daten.einstellungen;
+  var sw = ('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? 'aktiv ✔ – die App startet auch ohne Verbindung' : (window.isSecureContext ? 'wird eingerichtet … (Seite einmal neu laden)' : 'NICHT aktiv – dafür braucht die Adresse https:// (siehe LIESMICH, Tailscale)')) : 'wird von diesem Browser/dieser Adresse nicht unterstützt';
+  return '<div class="karte"><b>Einstellungen</b>' +
+    '<label>Guthaben heute (Konto)</label><input id="sg" inputmode="decimal" value="' + esc(String(e.startguthaben).replace('.', ',')) + '">' +
+    '<label>Enddatum</label><input type="date" id="ed" value="' + esc(e.enddatum) + '">' +
+    '<button class="knopf" type="button" data-a="einstsave">Speichern</button></div>' +
+    '<div class="karte"><b>Server-Adresse (PC)</b>' +
+    '<div class="klein" style="margin:4px 0 0">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App auf GitHub, hier die https-Adresse deines PCs eintragen (z. B. https://mein-pc.xxxx.ts.net).</div>' +
+    '<input id="srv" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://mein-pc.xxxx.ts.net" value="' + esc(server) + '">' +
+    (server && location.protocol === 'https:' && /^http:/i.test(server) ? '<div class="klein warte" style="margin-top:6px">⚠ Diese Seite ist https, die Server-Adresse aber http – der Browser blockiert das. Bitte die https-Adresse (Tailscale) verwenden.</div>' : '') +
+    '<button class="knopf grau" type="button" data-a="srvsave">Adresse speichern</button></div>' +
+    '<div class="karte"><b>Abgleich</b>' +
+    '<div class="zeile"><span class="klein">Wartende Änderungen</span><span>' + queue.length + '</span></div>' +
+    '<div class="zeile"><span class="klein">Letzter Abgleich</span><span>' + (letzterSync ? new Date(letzterSync).toLocaleTimeString('de-DE') : '–') + '</span></div>' +
+    '<div class="zeile"><span class="klein">Offline-Modus</span><span style="text-align:right;max-width:60%">' + sw + '</span></div>' +
+    '<button class="knopf grau" type="button" data-a="sync">Jetzt abgleichen</button></div>';
+}
+
+function zeige() {
+  var namen = [['uebersicht', '📊', 'Übersicht'], ['eintragen', '➕', 'Eintragen'], ['liste', '📋', 'Liste'], ['fix', '📌', 'Fix'], ['einst', '⚙', 'Mehr']];
+  el('nav').innerHTML = namen.map(function (n) {
+    return '<button type="button" data-t="' + n[0] + '" class="' + (n[0] === tab ? 'aktiv' : '') + '"><span class="ik">' + n[1] + '</span>' + n[2] + '</button>';
+  }).join('');
+  var v = { uebersicht: viewUebersicht, eintragen: viewEintragen, liste: viewListe, fix: viewFix, einst: viewEinst };
+  el('inhalt').innerHTML = v[tab]();
+  setStatus();
+}
+
+function setTab(t) {
+  tab = t; editId = null;
+  if (t === 'fix') { fixListe = JSON.parse(JSON.stringify(daten.fixkosten)); }
+  zeige(); window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- Aktionen
+function leseFix() {
+  fixListe = fixListe.map(function (f, i) {
+    var n = el('fn' + i), b = el('fb' + i);
+    return { id: f.id, name: n ? n.value : f.name, betrag: b ? (zahl(b.value) || 0) : f.betrag };
+  });
+}
+
+function speichern() {
+  var betrag = zahl(el('b').value);
+  if (isNaN(betrag)) { toast('Bitte einen Betrag eintragen'); el('b').focus(); return; }
+  var a = { id: editId || neueId(), datum: el('d').value || heute(), kategorie: entwurf.kategorie, betrag: betrag, notiz: el('n').value.trim() };
+  if (editId) {
+    var chip = document.querySelector('#chips .chip.an');
+    if (chip) { a.kategorie = chip.dataset.i; }
+    aendern({ op: 'edit', a: a }); editId = null; tab = 'liste'; zeige(); toast('✔ Geändert');
+    return;
+  }
+  aendern({ op: 'add', a: a });
+  entwurf = { datum: '', kategorie: entwurf.kategorie, betrag: '', notiz: '' };
+  zeige(); toast(verbindung === 'ok' ? '✔ Gespeichert' : '✔ Gespeichert – wird später gesendet');
+}
+
+function aktion(a, i) {
+  if (a === 'sync') { sync(); if (tab === 'einst') { setTimeout(zeige, 900); } return; }
+  if (a === 'srvsave') {
+    var v = el('srv').value.trim().replace(/\/+$/, '');
+    if (v && !/^https?:\/\//i.test(v)) { v = 'https://' + v; }
+    server = v; localStorage.setItem(K_SERVER, v); verbindung = 'unbekannt'; zeige(); toast(v ? '✔ Adresse gespeichert' : '✔ Adresse entfernt'); sync();
+    return;
+  }
+  if (a === 'kat') {
+    entwurf.kategorie = i;
+    var chips = document.querySelectorAll('#chips .chip');
+    for (var c = 0; c < chips.length; c++) { chips[c].className = 'chip' + (chips[c].dataset.i === i ? ' an' : ''); }
+    return;
+  }
+  if (a === 'speichern') { speichern(); return; }
+  if (a === 'abbruch') { setTab('liste'); return; }
+  if (a === 'bearbeiten') { editId = i; tab = 'eintragen'; zeige(); window.scrollTo(0, 0); return; }
+  if (a === 'loeschen') { if (confirm('Wirklich löschen?')) { aendern({ op: 'del', id: i }); zeige(); toast('Gelöscht'); } return; }
+  if (a === 'fixplus') { leseFix(); fixListe.push({ id: neueId(), name: '', betrag: 0 }); zeige(); return; }
+  if (a === 'fixweg') { leseFix(); fixListe.splice(parseInt(i, 10), 1); zeige(); return; }
+  if (a === 'fixsave') { leseFix(); aendern({ op: 'fix', liste: JSON.parse(JSON.stringify(fixListe)) }); toast('✔ Fixkosten gespeichert'); return; }
+  if (a === 'einstsave') {
+    var g = zahl(el('sg').value), d = el('ed').value;
+    if (isNaN(g) || !d) { toast('Bitte Guthaben und Datum eintragen'); return; }
+    aendern({ op: 'einst', e: { startguthaben: g, enddatum: d } }); toast('✔ Gespeichert');
+  }
+}
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-t],[data-a]') : e.target;
+  if (!b) { return; }
+  if (b.dataset.t) { setTab(b.dataset.t); return; }
+  if (b.dataset.a) { aktion(b.dataset.a, b.dataset.i); }
+});
+
+// ---------------------------------------------------------------- Start
+window.addEventListener('online', sync);
+window.addEventListener('offline', function () { verbindung = 'offline'; setStatus(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); } });
+setInterval(function () { if (!document.hidden) { sync(); } }, 30000);
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').then(function () {
+    if (tab === 'einst') { setTimeout(zeige, 1500); }
+  }).catch(function () { /* nicht schlimm, App läuft trotzdem */ });
+}
+
+zeige();
+sync();
+})();
+</script>
+</body>
+</html>
