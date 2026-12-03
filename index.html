@@ -270,11 +270,56 @@ body.pc kbd{font:600 11px/1 ui-monospace,Consolas,monospace;padding:3px 6px;bord
   .griff{display:none}
   #toast{bottom:28px;left:calc(50% + 122px)}
 }
+
+/* ---- Design 4: Glas, Glow, Bewegung ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px 320px at 90% 8%,rgba(129,140,248,.13),transparent 70%),radial-gradient(460px 360px at 5% 55%,rgba(52,211,153,.10),transparent 70%)}
+#status{white-space:nowrap;flex:none}
+.karte{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%),var(--karte);backdrop-filter:blur(6px)}
+.karte.hero{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 40px color-mix(in srgb,var(--c,#34d399) 14%,transparent),0 8px 24px rgba(0,0,0,.3)}
+.gross:not(.neg){background:linear-gradient(180deg,#fff 35%,#9be8c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ring{filter:drop-shadow(0 0 8px rgba(52,211,153,.35))}
+.knopf{box-shadow:0 6px 18px rgba(52,211,153,.25);transition:transform .12s,filter .12s}
+.knopf:active{transform:scale(.98)}
+.knopf.grau,.knopf.rot{box-shadow:none}
+.knopf:disabled{opacity:.4}
+.kk{transition:transform .15s,border-color .15s}
+.kk:active{transform:scale(.97)}
+.chip{transition:all .15s}
+.chips.quick{margin:10px 0 2px}
+.chips.quick .chip{padding:7px 14px;font-size:14px;color:var(--akzent);border-color:#1d5c47}
+.gefahr{border-color:#5b2431;background:linear-gradient(160deg,#2a1219,var(--karte) 70%)}
+.gefahr .knopf.rot{background:#4a1c27}
+.karte.hero .woche .saeule:not(.zu):not(.rot),.jahr .saeule{background:linear-gradient(180deg,color-mix(in srgb,var(--c,#34d399) 70%,#fff),var(--c,#2a8f6e))}
+.woche .saeule,.jahr .saeule,.kk-bar i,.fortschritt i{transform-origin:bottom left}
+main.neu>*{animation:hoch .55s cubic-bezier(.2,.9,.3,1) both}
+main.neu>*:nth-child(2){animation-delay:.07s}main.neu>*:nth-child(3){animation-delay:.14s}main.neu>*:nth-child(4){animation-delay:.21s}
+main.neu .woche .saeule,main.neu .jahr .saeule{animation:waechst .7s .2s cubic-bezier(.2,.9,.3,1) both}
+main.neu .kk-bar i,main.neu .fortschritt i{animation:breit .8s .2s cubic-bezier(.2,.9,.3,1) both}
+.sheetbg.auf{animation:blende .2s both}
+.sheetbg.auf .sheet{animation:rauf .3s cubic-bezier(.2,.9,.3,1) both}
+nav button.fab{animation:puls 3.2s ease-in-out infinite}
+@keyframes hoch{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes waechst{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes breit{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes blende{from{opacity:0}to{opacity:1}}
+@keyframes rauf{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes puls{0%,100%{box-shadow:0 6px 20px rgba(52,211,153,.4)}50%{box-shadow:0 6px 30px rgba(52,211,153,.7)}}
+@media (max-width:899px){nav button{position:relative}nav button.aktiv:not(.fab)::before{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--akzent);box-shadow:0 0 12px var(--akzent)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- ULTRA PREMIUM ---- */
+.ultra{font-style:normal;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 7px;margin-left:6px;border-radius:999px;vertical-align:3px;color:#1a1200;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 0 14px rgba(245,158,11,.45)}
+nav button.fab{background:linear-gradient(145deg,color-mix(in srgb,var(--akzent) 75%,#fff),var(--akzent))}
+.farben{display:flex;gap:12px;margin-top:10px}
+.farbe{width:42px;height:42px;border-radius:50%;border:2px solid var(--rand);background:var(--f)}
+.farbe.an{border-color:#fff;box-shadow:0 0 16px var(--f)}
+.einblick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rand);font-size:14px;line-height:1.45}
+.einblick span:first-child{font-size:18px}
+.herozeile .ring{width:78px;height:78px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Mein <span>Budget</span></h1><span id="ptitel" class="ptitel"></span>
+  <h1>Mein <span>Budget</span><i class="ultra">ULTRA</i></h1><span id="ptitel" class="ptitel"></span>
   <button id="status" data-a="sync" type="button">…</button>
 </header>
 <main id="inhalt"></main>
@@ -301,7 +346,7 @@ var KATINFO = { Essen: 'Alles, was essbar ist', Tabak: 'Tabak und Hülsen', 'Get
 function katFarbe(k) { return KATFARBE[k] || '#64748b'; }
 function kurzDatum(s) { var t = s.split('-'); return t[2] + '.' + t[1] + '.'; }
 var MONATSNAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-var entwurf = { datum: '', kategorie: KAT[0], betrag: '', notiz: '' };
+var sheetFrei = false, entwurf = { datum: '', kategorie: KAT[0], betrag: '', notiz: '' };
 var syncLaeuft = false, nochmal = false, verbindung = 'unbekannt', letzterSync = 0, toastTimer = null;
 var PC = window.matchMedia ? window.matchMedia('(min-width:900px)').matches : false;
 var offen = {}, suche = '', listeKat = '', TABS = ['uebersicht', 'ueberblick', 'liste', 'einst'];
@@ -383,11 +428,16 @@ function anwenden(d, op) {
     d.fixkosten = op.liste;
   } else if (op.op === 'einst') {
     d.einstellungen = { monatsbudget: op.e.monatsbudget, monatsstart: op.e.monatsstart };
+  } else if (op.op === 'reset') {      // Alles löschen: alte Ids merken, damit nichts von anderen Geräten zurückkommt
+    d.ausgaben.forEach(function (x) { if (d.geloescht.indexOf(x.id) < 0) { d.geloescht.push(x.id); } });
+    d.ausgaben = []; d.perioden = {};
+    if (op.alles) { d.fixkosten = []; d.einstellungen = { monatsbudget: 400, monatsstart: 1 }; }
   }
 }
 
 function aendern(op) {
   op.q = ++seq;
+  if (op.op === 'reset') { queue = queue.filter(function (x) { return !op.alles && (x.op === 'fix' || x.op === 'einst'); }); }
   if (op.op === 'fix' || op.op === 'einst') {      // nur die letzte Fassung merken
     queue = queue.filter(function (x) { return x.op !== op.op; });
   }
@@ -468,19 +518,20 @@ function zahlSchoen(n) { return String(Number(n)).replace('.', ','); }
 
 function rechne(h) {
   h = h || heute();
-  var e = daten.einstellungen, p = periodeVon(h, e.monatsstart), fix = 0, aus = 0, woAus = 0, heuteAus = 0;
+  var e = daten.einstellungen, p = periodeVon(h, e.monatsstart), fix = 0, aus = 0, ausPlan = 0, woAus = 0, heuteAus = 0;
   daten.fixkosten.forEach(function (f) { fix += fixSumme(f); });
   var mo = wochenStart(h), so = isoD(parseD(mo) + 6 * 86400000);
   daten.ausgaben.forEach(function (a) {
     var b = Number(a.betrag) || 0;
-    if (a.datum >= p.start && a.datum <= p.ende) { aus += b; }
+    if (a.datum >= p.start && a.datum <= p.ende) { aus += b; if (!a.frei) { ausPlan += b; } }   // "frei" = zählt nicht im Wochen-/Tagesbudget
+    if (a.frei) { return; }
     if (a.datum >= mo && a.datum <= so) { woAus += b; }
     if (a.datum === h) { heuteAus += b; }
   });
   var budget = Number(e.monatsbudget) || 0, verf = budget - fix;
   var tageGes = diffTage(p.start, p.ende) + 1, tageUeb = Math.max(1, diffTage(h, p.ende) + 1);
   var planTag = verf / tageGes, rest = verf - aus;
-  var ueberzug = Math.min(0, planTag * (tageGes - tageUeb + 1) - aus);   // nur was über dem Plan ausgegeben wurde
+  var ueberzug = Math.min(0, planTag * (tageGes - tageUeb + 1) - ausPlan);   // nur was über dem Plan ausgegeben wurde
   return { anfang: p.start, ende: p.ende, budget: budget, fix: fix, verfuegbar: verf,
     planTag: planTag, planWoche: planTag * 7, aus: aus, rest: rest, tageGes: tageGes, tageUeb: tageUeb,
     realTag: planTag + ueberzug / tageUeb, realWoche: (planTag + ueberzug / tageUeb) * 7,
@@ -490,7 +541,7 @@ function wochenTage(h) {
   var mo = wochenStart(h), namen = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], out = [];
   for (var i = 0; i < 7; i++) {
     var d = isoD(parseD(mo) + i * 86400000), sum = 0;
-    daten.ausgaben.forEach(function (a) { if (a.datum === d) { sum += Number(a.betrag) || 0; } });
+    daten.ausgaben.forEach(function (a) { if (a.datum === d && !a.frei) { sum += Number(a.betrag) || 0; } });
     out.push({ n: namen[i], d: d, aus: sum, heute: d === h, zukunft: d > h });
   }
   return out;
@@ -669,14 +720,23 @@ function viewUebersicht() {
   var anteil = r.planWoche > 0 ? Math.min(100, Math.max(0, r.woAus / r.planWoche * 100)) : 100;
   var frac = r.verfuegbar > 0 ? r.rest / r.verfuegbar : 0;
   var ringFarbe = r.rest < 0 || frac < .1 ? '#fb7185' : (frac < .25 ? '#fbbf24' : '#34d399');
-  // 1. Noch übrig diesen Monat
-  var h = '<div class="ugrid"><div class="karte hero" style="--c:#34d399">' + tk('💶', 'Noch übrig diesen Monat', 'noch ' + r.tageUeb + ' Tage') +
+  var heuteAnt = r.planTag > 0 ? Math.min(100, Math.max(0, r.heuteAus / r.planTag * 100)) : 100;
+  // 1. Heute noch frei
+  var h = '<div class="ugrid"><div class="karte hero" style="--c:#fbbf24">' + tk('☀️', 'Heute noch frei', 'Tagesbudget ' + euro(r.planTag)) +
+    '<div class="gross' + (r.heuteRest < 0 ? ' neg' : '') + '">' + euro(r.heuteRest) + '</div>' +
+    '<div class="fortschritt"><i class="' + (r.heuteRest < 0 ? 'rot' : '') + '" style="width:' + heuteAnt.toFixed(1) + '%"></i></div>' +
+    '<div class="klein">Heute schon ausgegeben: <b>' + euro(r.heuteAus) + '</b></div></div>';
+  // 2. Noch übrig diesen Monat
+  h += '<div class="karte hero" style="--c:#34d399">' + tk('💶', 'Noch übrig diesen Monat', 'noch ' + r.tageUeb + ' Tage') +
     '<div class="herozeile"><div><div class="gross' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div>' +
     '<div class="klein">von ' + euro(r.verfuegbar) + ' verfügbar</div>' +
-    '<div class="pillen"><span class="pill">' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div></div><div class="herobalken"><div class="klein" style="margin-bottom:8px">Schon ausgegeben: <b>' + euro(r.aus) + '</b> von ' + euro(r.verfuegbar) + '</div><div class="fortschritt"><i class="' + (r.rest < 0 ? 'rot' : '') + '" style="width:' + Math.min(100, Math.max(0, 100 - frac * 100)).toFixed(1) + '%"></i></div></div>' + ringSvg(frac, ringFarbe) + '</div></div>';
-  // 2. Mein Wochenbudget (fest)
+    '<div class="pillen"><span class="pill">' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div></div>' +
+    '<div class="herobalken"><div class="klein" style="margin-bottom:8px">Schon ausgegeben: <b>' + euro(r.aus) + '</b> von ' + euro(r.verfuegbar) + '</div><div class="fortschritt"><i class="' + (r.rest < 0 ? 'rot' : '') + '" style="width:' + Math.min(100, Math.max(0, 100 - frac * 100)).toFixed(1) + '%"></i></div></div>' +
+    ringSvg(frac, ringFarbe) + '</div></div>';
+  // 3. Woche (Wochenbudget + Tatsächlich in einer Karte)
   var tage = wochenTage(h0), maxi = Math.max(r.planTag * 1.5, 1);
   tage.forEach(function (t) { if (t.aus > maxi) { maxi = t.aus; } });
+  var d = r.realWoche - r.planWoche;
   h += '<div class="karte hero" style="--c:#818cf8">' + tk('🗓️', 'Mein Wochenbudget', 'fest') +
     '<div class="plan">' + euro(r.planWoche) + ' <small>pro Woche</small></div>' +
     '<div class="klein">' + euro(r.planTag) + ' pro Tag · ändert sich nicht durch Ausgaben</div><div class="woche">';
@@ -687,17 +747,9 @@ function viewUebersicht() {
   h += '<div class="planlinie" style="bottom:calc(18px + (100% - 18px) * ' + Math.min(1, Math.max(0, r.planTag) / maxi).toFixed(3) + ')"><span>Tagesplan</span></div></div>' +
     '<div class="fortschritt"><i class="' + (r.woRest < 0 ? 'rot' : '') + '" style="width:' + anteil.toFixed(1) + '%"></i></div>' +
     '<div class="zeile" style="border:0;padding:2px 0"><span class="klein">Diese Woche ausgegeben</span><b>' + euro(r.woAus) + '</b></div>' +
-    '<div class="zeile" style="border:0;padding:2px 0"><span>Rest diese Woche</span><b class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</b></div></div>';
-  // 3. Tatsächlich
-  var d = r.realWoche - r.planWoche, dtext = Math.abs(d) < 0.005 ? '<span class="gut">Genau wie dein Wochenbudget</span> – du liegst im Plan.' :
-    '<span class="neg">' + euro(-d) + ' weniger</span> als dein Wochenbudget, weil du mehr ausgegeben hast als geplant.';
-  h += '<div class="karte hero" style="--c:#22d3ee">' + tk('🎯', 'Tatsächlich', 'nach deinen Ausgaben') +
-    '<div class="plan' + (r.realWoche < 0 ? ' neg' : '') + '">' + euro(r.realWoche) + ' <small>pro Woche</small></div>' +
-    '<div class="klein" style="margin-bottom:10px">' + dtext + '</div>' +
-    '<div class="kacheln"><div class="kachel"><span class="klein">Pro Tag</span><b class="' + (r.realTag < 0 ? 'neg' : '') + '">' + euro(r.realTag) + '</b></div>' +
-    '<div class="kachel"><span class="klein">Ausgaben</span><b>' + euro(r.aus) + '</b></div>' +
-    '<div class="kachel"><span class="klein">Tage übrig</span><b>' + r.tageUeb + '</b></div></div>' +
-    '<div class="klein">Bleibst du im Plan, sind Wochenbudget und Tatsächlich gleich. Gibst du mehr aus als geplant, sinkt „Tatsächlich“ – das Wochenbudget bleibt fest.</div></div></div>';
+    '<div class="zeile" style="border:0;padding:2px 0"><span>Rest diese Woche</span><b class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</b></div>' +
+    '<div class="einblick"><span>🎯</span><span>' + (Math.abs(d) < 0.005 ? '<span class="gut">Du liegst im Plan.</span>' : 'Nach deinen bisherigen Ausgaben kannst du ab jetzt noch <b>' + euro(r.realTag) + '</b> pro Tag (<b>' + euro(r.realWoche) + '</b> pro Woche) ausgeben.') + '</span></div></div></div>';
+  h += einblickHtml(r);
   if (!server && /github\.io$/.test(location.hostname)) { h += '<div class="karte klein warte">Noch keine Server-Adresse eingetragen – die Einträge bleiben vorerst nur auf diesem Handy. Unter „Mehr“ die Adresse deines PCs eintragen.</div>'; }
   if (queue.length) { h += '<div class="klein warte" style="text-align:center">' + queue.length + ' Eintrag/Einträge werden gesendet, sobald der PC erreichbar ist.</div>'; }
   return h;
@@ -735,7 +787,7 @@ function viewListe() {
     if (open) {
       h += '<div class="gk-liste">' + x.l.map(function (a) {
         return '<button type="button" class="zeile eintrag" data-a="bearbeiten" data-i="' + esc(a.id) + '"><span><b>' + esc(a.notiz || a.kategorie) + '</b>' +
-          (warte[a.id] ? ' <span class="warte">⏳</span>' : '') + '<br><span class="klein">' + esc(datumSchoen(a.datum)) + '</span></span><b>' + euro(a.betrag) + '</b></button>';
+          (warte[a.id] ? ' <span class="warte">⏳</span>' : '') + (a.frei ? ' <span class="pill">einmalig</span>' : '') + '<br><span class="klein">' + esc(datumSchoen(a.datum)) + '</span></span><b>' + euro(a.betrag) + '</b></button>';
       }).join('') + '</div>';
     }
     h += '</div>';
@@ -788,7 +840,7 @@ function pcUebersicht() {
     '<label>Kategorie <span class="klein">(Alt + 1–6)</span></label><div class="chips" id="pchips">' + chipsHtml(entwurf.kategorie, 'pckat') + '</div>' +
     '<div class="p-zwei"><div><label>Notiz (optional)</label><input id="pn" autocomplete="off" placeholder="z. B. Netto"></div>' +
     '<div><label>Datum</label><input type="date" id="pd" value="' + h0 + '"></div></div>' +
-    '<button class="knopf" type="button" data-a="pcsave">Speichern <kbd>Enter</kbd></button></div></div>';
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pf" style="width:auto"> 🧻 Zählt nicht im Wochenbudget</label><button class="knopf" type="button" data-a="pcsave">Speichern <kbd>Enter</kbd></button></div></div>';
 
   var l = neuesteZuerst(daten.ausgaben).slice(0, 8), o = { summen: katSummen(r.anfang, r.ende), gesamt: r.aus };
   var arr = sortiert(o).filter(function (p) { return p[1] > 0; });
@@ -885,7 +937,7 @@ function pcListe() {
       '<td class="re klein" style="font-weight:400">' + Math.round(gesamt ? x.sum / gesamt * 100 : 0) + ' %</td></tr>';
     if (open) {
       x.l.forEach(function (a) {
-        h += '<tr><td>' + esc(datumSchoen(a.datum)) + '</td><td>' + esc(a.notiz || '') + (warte[a.id] ? ' <span class="warte">⏳ wartet</span>' : '') + '</td><td class="betr">' + euro(a.betrag) + '</td>' +
+        h += '<tr><td>' + esc(datumSchoen(a.datum)) + '</td><td>' + esc(a.notiz || '') + (warte[a.id] ? ' <span class="warte">⏳ wartet</span>' : '') + (a.frei ? ' <span class="pill">einmalig</span>' : '') + '</td><td class="betr">' + euro(a.betrag) + '</td>' +
           '<td class="aktion"><button class="icb" type="button" data-a="bearbeiten" data-i="' + esc(a.id) + '" title="Bearbeiten">✎</button> <button class="icb rot" type="button" data-a="loeschen" data-i="' + esc(a.id) + '" title="Löschen">✕</button></td></tr>';
       });
     }
@@ -896,9 +948,9 @@ function pcListe() {
 function pcSpeichern() {
   var betrag = zahl(el('pb').value);
   if (isNaN(betrag)) { toast('Bitte einen Betrag eintragen'); el('pb').focus(); return; }
-  var a = { id: neueId(), datum: el('pd').value || heute(), kategorie: entwurf.kategorie, betrag: betrag, notiz: el('pn').value.trim() };
+  var a = { id: neueId(), datum: el('pd').value || heute(), kategorie: entwurf.kategorie, betrag: betrag, notiz: el('pn').value.trim(), frei: !!(el('pf') && el('pf').checked) };
   aendern({ op: 'add', a: a });
-  el('pb').value = ''; el('pn').value = '';
+  el('pb').value = ''; el('pn').value = ''; if (el('pf')) { el('pf').checked = false; }
   zeige(); el('pb').focus();
   toast(verbindung === 'ok' ? '✔ Gespeichert' : '✔ Gespeichert – wird später gesendet');
 }
@@ -928,7 +980,7 @@ function viewEinst() {
     '<label>Der Monat beginnt am Tag … (1 = Kalendermonat, 5 = 5. bis 4.)</label><input id="ms" inputmode="numeric" value="' + esc(String(e.monatsstart)) + '">' +
     '<div class="klein" style="margin-top:8px">Wochen- und Tagesbudget = (Monatsbudget − Fixkosten) ÷ Tage des Monats. Das ändert sich nicht durch Ausgaben.</div>' +
     '<button class="knopf" type="button" data-a="einstsave">Speichern</button></div>' +
-    '<div class="karte" id="fixkarte">' + fixHtml() + '</div>' +
+    '<div class="karte" id="fixkarte">' + fixHtml() + '</div>' + designHtml() +
     '<div class="karte"><b>Server-Adresse (PC)</b>' +
     '<div class="klein" style="margin:4px 0 0">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App auf GitHub, hier die https-Adresse deines PCs eintragen (z. B. https://mein-pc.xxxx.ts.net).</div>' +
     '<input id="srv" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://mein-pc.xxxx.ts.net" value="' + esc(server) + '">' +
@@ -938,7 +990,72 @@ function viewEinst() {
     '<div class="zeile"><span class="klein">Wartende Änderungen</span><span>' + queue.length + '</span></div>' +
     '<div class="zeile"><span class="klein">Letzter Abgleich</span><span>' + (letzterSync ? new Date(letzterSync).toLocaleTimeString('de-DE') : '–') + '</span></div>' +
     '<div class="zeile"><span class="klein">Offline-Modus</span><span style="text-align:right;max-width:60%">' + sw + '</span></div>' +
-    '<button class="knopf grau" type="button" data-a="sync">Jetzt abgleichen</button></div></div>';
+    '<button class="knopf grau" type="button" data-a="sync">Jetzt abgleichen</button></div>' + gefahrHtml() + '</div>';
+}
+
+// ---- Ultra Premium: Einblicke, Farben, Notiz-Vorschläge --------------------------------------------
+var FARBEN = { gruen: ['#34d399', '#0f3d30'], violett: ['#a78bfa', '#2e2459'], blau: ['#38bdf8', '#0c3a52'], pink: ['#f472b6', '#4a1634'] };
+function farbeSetzen(n) {
+  var f = FARBEN[n] || FARBEN.gruen, r = document.documentElement.style;
+  r.setProperty('--akzent', f[0]); r.setProperty('--akzent2', f[1]);
+}
+function designHtml() {
+  var cur = localStorage.getItem('budget2_farbe') || 'gruen';
+  return '<div class="karte">' + tk('🎨', 'Farbe', 'Premium') + '<div class="klein">Wähle deine Akzentfarbe.</div><div class="farben">' +
+    Object.keys(FARBEN).map(function (n) { return '<button type="button" class="farbe' + (n === cur ? ' an' : '') + '" style="--f:' + FARBEN[n][0] + '" data-a="farbe" data-i="' + n + '" aria-label="' + n + '"></button>'; }).join('') + '</div></div>';
+}
+function einblickHtml(r) {
+  var vergangen = Math.max(1, r.tageGes - r.tageUeb + 1), schnitt = r.aus / vergangen, prog = schnitt * r.tageGes, sum = katSummen(r.anfang, r.ende), top = null;
+  Object.keys(sum).forEach(function (k) { if (!top || sum[k] > sum[top]) { top = k; } });
+  var zeilen = '';
+  function z(ik, t) { zeilen += '<div class="einblick"><span>' + ik + '</span><span>' + t + '</span></div>'; }
+  if (r.aus > 0) {
+    var d = r.verfuegbar - prog;
+    z(d < 0 ? '⚠️' : '✅', d < 0 ? 'Im jetzigen Tempo fehlen dir bis Monatsende etwa <b class="neg">' + euro(-d) + '</b>.' : 'Im jetzigen Tempo bleiben dir am Monatsende etwa <b class="gut">' + euro(d) + '</b> übrig.');
+    if (top) { z(katIk(top), '<b>' + esc(top) + '</b> ist dein größter Posten: ' + euro(sum[top]) + ' (' + Math.round(sum[top] / r.aus * 100) + ' %).'); }
+  } else { z('🌱', 'Noch keine Ausgaben in diesem Monat – alles auf Anfang.'); }
+  return '<div class="karte hero" style="--c:#fbbf24">' + tk('✨', 'Einblicke', 'Ultra') + zeilen + '</div>';
+}
+function notizChips() {
+  var seen = {}, l = [];
+  neuesteZuerst(daten.ausgaben).forEach(function (a) { var n = (a.notiz || '').trim(); if (n && !seen[n] && l.length < 4) { seen[n] = 1; l.push(n); } });
+  return l.length ? '<div class="chips quick">' + l.map(function (n) { return '<button type="button" class="chip" data-a="notizv" data-i="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' : '';
+}
+
+// ---- Löschen, Sicherung, Bewegung ----------------------------------------------------------------
+function tick() { try { if (navigator.vibrate) { navigator.vibrate(10); } } catch (e) { /* egal */ } }
+function gefahrHtml() {
+  return '<div class="karte gefahr">' + tk('🗑️', 'Daten & Sicherung') +
+    '<div class="klein" style="line-height:1.5">Lade dir vorher eine Sicherung herunter. „Alle Ausgaben löschen“ behält Budget und Fixkosten, „Alles löschen“ setzt die ganze App zurück – auf dem Handy und am PC.</div>' +
+    '<button class="knopf grau" type="button" data-a="export">Sicherung herunterladen</button>' +
+    '<button class="knopf rot" type="button" data-a="delask" data-i="ausgaben">Alle Ausgaben löschen</button>' +
+    '<button class="knopf rot" type="button" data-a="delask" data-i="alles">Alles löschen</button></div>';
+}
+function frageLoeschen(m) {
+  var alles = m === 'alles';
+  el('sheet').innerHTML = '<div class="sheet"><div class="griff"></div><div class="abschnitt"><b>' + (alles ? 'Alles löschen?' : 'Alle Ausgaben löschen?') + '</b><button class="klein-knopf" type="button" data-a="sheetzu">✕</button></div>' +
+    '<div class="klein" style="line-height:1.5">' + (alles ? 'Ausgaben, Monatssummen, Fixkosten und Budget-Einstellungen werden gelöscht.' : 'Alle Einträge und Monatssummen werden gelöscht. Budget und Fixkosten bleiben.') + ' Das gilt für Handy und PC und lässt sich nicht rückgängig machen.</div>' +
+    '<label>Zur Bestätigung LÖSCHEN eintippen</label><input id="delok" autocomplete="off" autocapitalize="characters" placeholder="LÖSCHEN">' +
+    '<button class="knopf rot" id="delgo" type="button" data-a="delgo" data-i="' + m + '" disabled>Endgültig löschen</button></div>';
+  el('sheet').className = 'sheetbg auf'; el('delok').focus();
+}
+function zaehlen() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) { return; }
+  Array.prototype.forEach.call(document.querySelectorAll('.gross,.p-kpi .wert'), function (x) {
+    var m = x.textContent.match(/^(-?\d+),(\d\d) €$/); if (!m) { return; }
+    var ziel = parseFloat(m[1] + '.' + m[2]), orig = x.textContent, t0 = null;
+    function schritt(t) {
+      if (t0 === null) { t0 = t; }
+      var f = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - f, 3);
+      x.textContent = f < 1 ? euro(ziel * e) : orig;
+      if (f < 1) { requestAnimationFrame(schritt); }
+    }
+    requestAnimationFrame(schritt);
+  });
+}
+function animiere() {
+  var m = el('inhalt'); m.className = 'neu'; zaehlen();
+  setTimeout(function () { m.className = ''; }, 1100);
 }
 
 // ---- Neue Ausgabe: Fenster mit Plus-Button ------------------------------------------------------
@@ -949,20 +1066,22 @@ function chipsHtml(sel, act) {
   }).join('');
 }
 function oeffneSheet(id, kat) {
-  var a = { datum: '', kategorie: kat || entwurf.kategorie, betrag: '', notiz: '' };
+  var a = { datum: '', kategorie: kat || entwurf.kategorie, betrag: '', notiz: '', frei: false };
   editId = null;
   if (id) {
     var f = daten.ausgaben.filter(function (x) { return x.id === id; })[0];
-    if (f) { editId = id; a = { datum: f.datum, kategorie: f.kategorie, betrag: String(f.betrag).replace('.', ','), notiz: f.notiz || '' }; }
+    if (f) { editId = id; a = { datum: f.datum, kategorie: f.kategorie, betrag: String(f.betrag).replace('.', ','), notiz: f.notiz || '', frei: !!f.frei }; }
   }
-  sheetKat = a.kategorie;
+  sheetKat = a.kategorie; sheetFrei = !!a.frei;
   el('sheet').innerHTML = '<div class="sheet"><div class="griff"></div>' +
     '<div class="abschnitt"><b>' + (editId ? 'Ausgabe bearbeiten' : 'Neue Ausgabe') + '</b><button class="klein-knopf" type="button" data-a="sheetzu">✕</button></div>' +
     '<input class="betrag" id="b" inputmode="decimal" autocomplete="off" placeholder="0,00 €" value="' + esc(a.betrag) + '">' +
+    '<div class="chips quick">' + [5, 10, 20, 50].map(function (n) { return '<button type="button" class="chip" data-a="plusb" data-i="' + n + '">+' + n + '</button>'; }).join('') + '</div>' +
     '<label>Kategorie</label><div class="chips" id="chips">' + chipsHtml(sheetKat, 'kat') + '</div>' +
     '<div class="klein" id="kathint" style="margin-top:8px">' + esc(KATINFO[sheetKat] || '') + '</div>' +
-    '<label>Notiz (optional)</label><input id="n" value="' + esc(a.notiz) + '" placeholder="z. B. Netto">' +
+    '<label>Notiz (optional)</label><input id="n" value="' + esc(a.notiz) + '" placeholder="z. B. Netto">' + notizChips() +
     '<label>Datum</label><input type="date" id="d" value="' + esc(a.datum || heute()) + '">' +
+    '<label>Wochenbudget</label><button type="button" class="chip' + (sheetFrei ? ' an' : '') + '" id="freibtn" data-a="frei">🧻 Zählt nicht im Wochenbudget</button><div class="klein" style="margin-top:6px">Für Einmal-Käufe wie Klopapier: bleibt im Monat und in der Liste, zählt aber nicht für Woche, Tag und „Tatsächlich“.</div>' +
     '<button class="knopf" type="button" data-a="speichern">Speichern</button>' +
     (editId ? '<button class="knopf rot" type="button" data-a="loeschen" data-i="' + esc(editId) + '">Löschen</button>' : '') + '</div>';
   el('sheet').className = 'sheetbg auf';
@@ -998,7 +1117,7 @@ function zeige() {
 function setTab(t) {
   tab = t; katOffen = null;
   if (t === 'einst') { fixListe = JSON.parse(JSON.stringify(daten.fixkosten)); }
-  zeige(); window.scrollTo(0, 0);
+  zeige(); window.scrollTo(0, 0); animiere();
 }
 
 // ---------------------------------------------------------------- Aktionen
@@ -1013,7 +1132,7 @@ function leseFix() {
 function speichern() {
   var betrag = zahl(el('b').value);
   if (isNaN(betrag)) { toast('Bitte einen Betrag eintragen'); el('b').focus(); return; }
-  var a = { id: editId || neueId(), datum: el('d').value || heute(), kategorie: sheetKat, betrag: betrag, notiz: el('n').value.trim() };
+  var a = { id: editId || neueId(), datum: el('d').value || heute(), kategorie: sheetKat, betrag: betrag, notiz: el('n').value.trim(), frei: sheetFrei };
   var war = !!editId;
   entwurf.kategorie = sheetKat;
   aendern({ op: war ? 'edit' : 'add', a: a });
@@ -1022,6 +1141,24 @@ function speichern() {
 }
 
 function aktion(a, i) {
+  if (a === 'frei') { sheetFrei = !sheetFrei; el('freibtn').className = 'chip' + (sheetFrei ? ' an' : ''); return; }
+  if (a === 'farbe') { localStorage.setItem('budget2_farbe', i); farbeSetzen(i); zeige(); return; }
+  if (a === 'notizv') { el('n').value = i; return; }
+  if (a === 'plusb') { var f = el('b'); f.value = zahlSchoen(Math.round(((zahl(f.value) || 0) + Number(i)) * 100) / 100); f.focus(); return; }
+  if (a === 'delask') { frageLoeschen(i); return; }
+  if (a === 'delgo') {
+    aendern({ op: 'reset', alles: i === 'alles' });
+    schliesseSheet(); rueck = null; jahr = null; katOffen = null; offen = {}; fixListe = JSON.parse(JSON.stringify(daten.fixkosten));
+    zeige(); animiere(); toast(i === 'alles' ? '✔ Alles gelöscht' : '✔ Alle Ausgaben gelöscht'); return;
+  }
+  if (a === 'export') {
+    try {
+      var bl = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a');
+      l.href = u; l.download = 'budget-sicherung-' + heute() + '.json'; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast('✔ Sicherung erstellt');
+    } catch (x) { toast('Download hier nicht möglich'); }
+    return;
+  }
   if (a === 'sync') { sync(); if (tab === 'einst') { setTimeout(zeige, 900); } return; }
   if (a === 'srvsave') {
     var v = el('srv').value.trim().replace(/\/+$/, '');
@@ -1078,6 +1215,7 @@ document.addEventListener('click', function (e) {
   if (e.target && e.target.id === 'sheet') { schliesseSheet(); return; }
   var b = e.target.closest ? e.target.closest('[data-t],[data-a]') : e.target;
   if (!b) { return; }
+  tick();
   if (b.dataset.t) { setTab(b.dataset.t); return; }
   if (b.dataset.a) { aktion(b.dataset.a, b.dataset.i); }
 });
@@ -1107,6 +1245,7 @@ document.addEventListener('keydown', function (e) {
 });
 document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'psuche') { suche = e.target.value; zeige(); }
+  if (e.target && e.target.id === 'delok') { el('delgo').disabled = e.target.value.trim().toUpperCase() !== 'LÖSCHEN'; }
 });
 if (window.matchMedia) {
   var mq = window.matchMedia('(min-width:900px)'), wechsel = function (ev) { PC = ev.matches; zeige(); };
@@ -1129,7 +1268,8 @@ if ('serviceWorker' in navigator && /QtWebEngine/.test(navigator.userAgent)) {
   }).catch(function () { /* nicht schlimm, App läuft trotzdem */ });
 }
 
-zeige();
+farbeSetzen(localStorage.getItem('budget2_farbe') || 'gruen');
+zeige(); animiere();
 sync();
 })();
 </script>
