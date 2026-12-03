@@ -513,6 +513,8 @@ function periodeVon(datum, start) {
 }
 function periodeKey(key, start) { return periodeVon(key + '-' + p2(startTag(start)), start); }
 function wochenStart(h) { var wd = new Date(parseD(h)).getUTCDay(); return isoD(parseD(h) - ((wd + 6) % 7) * 86400000); }
+function istSo(d) { return new Date(parseD(d)).getUTCDay() === 0; }
+function werktage(von, bis) { var n = 0; for (var t = parseD(von), e = parseD(bis); t <= e; t += 86400000) { if (new Date(t).getUTCDay() !== 0) { n++; } } return n; }
 function fixSumme(f) { var n = (f.anzahl === undefined || f.anzahl === null) ? 1 : Number(f.anzahl); return (Number(f.betrag) || 0) * (isNaN(n) ? 0 : n); }
 function zahlSchoen(n) { return String(Number(n)).replace('.', ','); }
 
@@ -529,13 +531,13 @@ function rechne(h) {
     if (a.datum === h) { heuteAus += b; }
   });
   var budget = Number(e.monatsbudget) || 0, verf = budget - fix;
-  var tageGes = diffTage(p.start, p.ende) + 1, tageUeb = Math.max(1, diffTage(h, p.ende) + 1);
+  var heuteSo = istSo(h), kalTage = diffTage(h, p.ende) + 1, tageGes = Math.max(1, werktage(p.start, p.ende)), tageUeb = Math.max(1, werktage(heuteSo ? isoD(parseD(h) + 86400000) : h, p.ende));   // Sonntage zählen nicht (Läden zu)
   var planTag = verf / tageGes, rest = verf - aus;
-  var ueberzug = Math.min(0, planTag * (tageGes - tageUeb + 1) - ausPlan);   // nur was über dem Plan ausgegeben wurde
+  var ueberzug = Math.min(0, planTag * (tageGes - tageUeb + (heuteSo ? 0 : 1)) - ausPlan);   // nur was über dem Plan ausgegeben wurde
   return { anfang: p.start, ende: p.ende, budget: budget, fix: fix, verfuegbar: verf,
-    planTag: planTag, planWoche: planTag * 7, aus: aus, rest: rest, tageGes: tageGes, tageUeb: tageUeb,
-    realTag: planTag + ueberzug / tageUeb, realWoche: (planTag + ueberzug / tageUeb) * 7,
-    woAus: woAus, woRest: planTag * 7 - woAus, heuteAus: heuteAus, heuteRest: planTag - heuteAus };
+    planTag: planTag, planWoche: planTag * 6, aus: aus, rest: rest, tageGes: tageGes, tageUeb: tageUeb,
+    realTag: planTag + ueberzug / tageUeb, realWoche: (planTag + ueberzug / tageUeb) * 6, kalTage: kalTage, heuteSo: heuteSo, ausPlan: ausPlan,
+    woAus: woAus, woRest: planTag * 6 - woAus, heuteAus: heuteAus, heuteRest: (heuteSo ? 0 : planTag) - heuteAus };
 }
 function wochenTage(h) {
   var mo = wochenStart(h), namen = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], out = [];
@@ -544,7 +546,7 @@ function wochenTage(h) {
     daten.ausgaben.forEach(function (a) { if (a.datum === d && !a.frei) { sum += Number(a.betrag) || 0; } });
     out.push({ n: namen[i], d: d, aus: sum, heute: d === h, zukunft: d > h });
   }
-  return out;
+  return out.filter(function (t) { return t.n !== 'So'; });
 }
 function katSummen(von, bis) {
   var k = {};
@@ -722,12 +724,12 @@ function viewUebersicht() {
   var ringFarbe = r.rest < 0 || frac < .1 ? '#fb7185' : (frac < .25 ? '#fbbf24' : '#34d399');
   var heuteAnt = r.planTag > 0 ? Math.min(100, Math.max(0, r.heuteAus / r.planTag * 100)) : 100;
   // 1. Heute noch frei
-  var h = '<div class="ugrid"><div class="karte hero" style="--c:#fbbf24">' + tk('☀️', 'Heute noch frei', 'Tagesbudget ' + euro(r.planTag)) +
+  var h = '<div class="ugrid"><div class="karte hero" style="--c:#fbbf24">' + tk('☀️', 'Heute noch frei', r.heuteSo ? 'Sonntag · Läden zu' : 'Tagesbudget ' + euro(r.planTag)) +
     '<div class="gross' + (r.heuteRest < 0 ? ' neg' : '') + '">' + euro(r.heuteRest) + '</div>' +
     '<div class="fortschritt"><i class="' + (r.heuteRest < 0 ? 'rot' : '') + '" style="width:' + heuteAnt.toFixed(1) + '%"></i></div>' +
     '<div class="klein">Heute schon ausgegeben: <b>' + euro(r.heuteAus) + '</b></div></div>';
   // 2. Noch übrig diesen Monat
-  h += '<div class="karte hero" style="--c:#34d399">' + tk('💶', 'Noch übrig diesen Monat', 'noch ' + r.tageUeb + ' Tage') +
+  h += '<div class="karte hero" style="--c:#34d399">' + tk('💶', 'Noch übrig diesen Monat', 'noch ' + r.kalTage + ' Tage') +
     '<div class="herozeile"><div><div class="gross' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div>' +
     '<div class="klein">von ' + euro(r.verfuegbar) + ' verfügbar</div>' +
     '<div class="pillen"><span class="pill">' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div></div>' +
@@ -739,7 +741,7 @@ function viewUebersicht() {
   var d = r.realWoche - r.planWoche;
   h += '<div class="karte hero" style="--c:#818cf8">' + tk('🗓️', 'Mein Wochenbudget', 'fest') +
     '<div class="plan">' + euro(r.planWoche) + ' <small>pro Woche</small></div>' +
-    '<div class="klein">' + euro(r.planTag) + ' pro Tag · ändert sich nicht durch Ausgaben</div><div class="woche">';
+    '<div class="klein">' + euro(r.planTag) + ' pro Tag · ändert sich nicht durch Ausgaben</div><div class="woche" style="grid-template-columns:repeat(' + tage.length + ',1fr)">';
   tage.forEach(function (t) {
     var pct = t.aus ? Math.max(4, Math.round(t.aus / maxi * 100)) : 3, rot = t.aus > r.planTag + 0.005;
     h += '<div class="tag' + (t.heute ? ' heute' : '') + '"><div class="sb"><div class="saeule' + (rot ? ' rot' : '') + (t.zukunft && !t.aus ? ' zu' : '') + '" style="height:' + pct + '%"></div></div><small>' + t.n + '</small></div>';
@@ -816,19 +818,19 @@ function pcUebersicht() {
   var r = rechne(), h0 = heute(), frac = r.verfuegbar > 0 ? r.rest / r.verfuegbar : 0;
   var woAnteil = r.planWoche > 0 ? r.woAus / r.planWoche * 100 : 100, d = r.realWoche - r.planWoche;
   var h = '<div class="p-kpis">' +
-    kpi('#34d399', '💶', 'Noch übrig diesen Monat', euro(r.rest), r.rest < 0, 'von ' + euro(r.verfuegbar) + ' verfügbar · noch ' + r.tageUeb + ' Tage', 100 - frac * 100, r.rest < 0,
+    kpi('#34d399', '💶', 'Noch übrig diesen Monat', euro(r.rest), r.rest < 0, 'von ' + euro(r.verfuegbar) + ' verfügbar · noch ' + r.kalTage + ' Tage', 100 - frac * 100, r.rest < 0,
       z2('Ausgegeben', euro(r.aus)) + z2('Zeitraum', kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende))) +
     kpi('#818cf8', '🗓️', 'Mein Wochenbudget (fest)', euro(r.planWoche), false, euro(r.planTag) + ' pro Tag · ändert sich nicht durch Ausgaben', woAnteil, r.woRest < 0,
       z2('Diese Woche ausgegeben', euro(r.woAus)) + z2('Rest diese Woche', '<span class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</span>')) +
     kpi('#22d3ee', '🎯', 'Tatsächlich pro Woche', euro(r.realWoche), r.realWoche < 0,
       Math.abs(d) < 0.005 ? 'Im Plan – gleich wie dein Wochenbudget' : euro(-d) + ' unter dem Wochenbudget', null, false,
-      z2('Pro Tag', euro(r.realTag)) + z2('Tage übrig', String(r.tageUeb))) +
+      z2('Pro Tag', euro(r.realTag)) + z2('Tage übrig', String(r.kalTage))) +
     kpi('#fbbf24', '☀️', 'Heute ausgegeben', euro(r.heuteAus), false, 'Tagesbudget ' + euro(r.planTag), r.planTag > 0 ? r.heuteAus / r.planTag * 100 : 100, r.heuteRest < 0,
       z2('Rest heute', '<span class="' + (r.heuteRest < 0 ? 'neg' : 'gut') + '">' + euro(r.heuteRest) + '</span>')) + '</div>';
 
   var tage = wochenTage(h0), maxi = Math.max(r.planTag * 1.5, 1);
   tage.forEach(function (t) { if (t.aus > maxi) { maxi = t.aus; } });
-  h += '<div class="p-grid"><div class="karte"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Mo – So · Tagesplan ' + euro(r.planTag) + '</span></div><div class="p-chart">';
+  h += '<div class="p-grid"><div class="karte"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Mo – Sa · Tagesplan ' + euro(r.planTag) + '</span></div><div class="p-chart" style="grid-template-columns:repeat(' + tage.length + ',1fr)">';
   tage.forEach(function (t) {
     var pct = t.aus ? Math.max(4, Math.round(t.aus / maxi * 100)) : 0, rot = t.aus > r.planTag + 0.005;
     h += '<div class="sp' + (t.heute ? ' heute' : '') + '"><div class="bahn">' + (t.aus ? '<span class="w" style="bottom:calc(' + pct + '% + 4px)">' + euro(t.aus) + '</span>' : '') +
@@ -980,7 +982,7 @@ function viewEinst() {
     '<label>Der Monat beginnt am Tag … (1 = Kalendermonat, 5 = 5. bis 4.)</label><input id="ms" inputmode="numeric" value="' + esc(String(e.monatsstart)) + '">' +
     '<div class="klein" style="margin-top:8px">Wochen- und Tagesbudget = (Monatsbudget − Fixkosten) ÷ Tage des Monats. Das ändert sich nicht durch Ausgaben.</div>' +
     '<button class="knopf" type="button" data-a="einstsave">Speichern</button></div>' +
-    '<div class="karte" id="fixkarte">' + fixHtml() + '</div>' + designHtml() +
+    '<div class="karte" id="fixkarte">' + fixHtml() + '</div>' + helpHtml() + designHtml() +
     '<div class="karte"><b>Server-Adresse (PC)</b>' +
     '<div class="klein" style="margin:4px 0 0">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App auf GitHub, hier die https-Adresse deines PCs eintragen (z. B. https://mein-pc.xxxx.ts.net).</div>' +
     '<input id="srv" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://mein-pc.xxxx.ts.net" value="' + esc(server) + '">' +
@@ -1004,8 +1006,16 @@ function designHtml() {
   return '<div class="karte">' + tk('🎨', 'Farbe', 'Premium') + '<div class="klein">Wähle deine Akzentfarbe.</div><div class="farben">' +
     Object.keys(FARBEN).map(function (n) { return '<button type="button" class="farbe' + (n === cur ? ' an' : '') + '" style="--f:' + FARBEN[n][0] + '" data-a="farbe" data-i="' + n + '" aria-label="' + n + '"></button>'; }).join('') + '</div></div>';
 }
+function helpHtml() {
+  function z(t, x) { return '<div class="einblick"><span>›</span><span><b>' + t + '</b><br><span class="klein">' + x + '</span></span></div>'; }
+  return '<div class="karte">' + tk('💡', 'So liest du die Startseite') +
+    z('Heute noch frei', 'Tagesbudget minus das, was du heute ausgegeben hast. Tagesbudget = (Monatsbudget − Fixkosten) ÷ Einkaufstage des Monats. Sonntage zählen nicht.') +
+    z('Noch übrig diesen Monat', 'Verfügbar minus ALLE Ausgaben des Monats, auch die als einmalig markierten.') +
+    z('Mein Wochenbudget', 'Tagesbudget × 6 Einkaufstage. Bleibt fest. Rot = über dem Tagesplan. Einmalige Käufe zählen hier nicht.') +
+    z('Einblicke', 'Hochrechnung bis Monatsende aus deinem normalen Tempo (ohne einmalige Käufe) und dein größter Posten.') + '</div>';
+}
 function einblickHtml(r) {
-  var vergangen = Math.max(1, r.tageGes - r.tageUeb + 1), schnitt = r.aus / vergangen, prog = schnitt * r.tageGes, sum = katSummen(r.anfang, r.ende), top = null;
+  var vergangen = Math.max(7, r.tageGes - r.tageUeb + (r.heuteSo ? 0 : 1)), schnitt = r.ausPlan / vergangen, prog = (r.aus - r.ausPlan) + schnitt * r.tageGes, sum = katSummen(r.anfang, r.ende), top = null;
   Object.keys(sum).forEach(function (k) { if (!top || sum[k] > sum[top]) { top = k; } });
   var zeilen = '';
   function z(ik, t) { zeilen += '<div class="einblick"><span>' + ik + '</span><span>' + t + '</span></div>'; }
