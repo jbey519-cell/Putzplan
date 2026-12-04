@@ -1,5 +1,5 @@
 // Service Worker: macht die App offline startbar. Daten laufen NICHT hierüber, die verwaltet die App selbst (Warteschlange).
-var VERSION = 'budget-v16';
+var VERSION = 'budget-v17';
 var DATEIEN = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
