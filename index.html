@@ -315,6 +315,36 @@ nav button.fab{background:linear-gradient(145deg,color-mix(in srgb,var(--akzent)
 .einblick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rand);font-size:14px;line-height:1.45}
 .einblick span:first-child{font-size:18px}
 .herozeile .ring{width:78px;height:78px}
+
+/* ===== Neuer, ruhiger Look ===== */
+.s-drei{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.s-karte{background:var(--karte);border:1px solid var(--rand);border-radius:14px;padding:22px}
+.s-titel{font-size:14px;color:var(--leise)}
+.s-wert{font-size:38px;font-weight:700;letter-spacing:-.5px;margin:8px 0 4px}
+.s-wert.neg{color:var(--rot)}
+.s-sub{font-size:13px;color:var(--leise)}
+.s-bar{height:6px;border-radius:3px;background:var(--karte2);margin-top:16px;overflow:hidden}
+.s-bar i{display:block;height:100%;background:var(--akzent)}
+.s-zwei{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+@media (min-width:900px){
+  .navhint{display:none}
+  .karte{margin-bottom:0}
+}
+@media (max-width:899px){.s-drei,.s-zwei{grid-template-columns:1fr}}
+
+.s-bar.w{margin-top:14px}.s-bar i.rot{background:var(--rot)}
+.s-zeilen{display:flex;justify-content:space-between;font-size:13px;color:var(--leise);margin-top:10px}.s-zeilen b{color:var(--text)}.s-zeilen b.neg{color:var(--rot)}.s-zeilen b.gut{color:var(--akzent)}
+@media (min-width:900px){
+  .stil-modern .s-karte{background:linear-gradient(160deg,var(--akzent2) 0%,var(--karte) 75%);border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+  .stil-modern .s-wert{font-size:44px;font-weight:800}
+  .stil-modern .karte{border-radius:22px}
+  .stil-modern .saeule{border-radius:10px;box-shadow:0 0 14px rgba(52,211,153,.25)}
+  .stil-clean .s-karte{background:transparent;border-radius:8px;padding:18px 20px}
+  .stil-clean .s-wert{font-size:30px;font-weight:600;letter-spacing:0}
+  .stil-clean .karte{background:transparent;border-radius:8px;padding:16px 18px}
+  .stil-clean .s-bar{height:3px}
+  .stil-clean .saeule{width:30%;margin:0 auto;border-radius:3px}
+}
 </style>
 </head>
 <body>
@@ -348,7 +378,7 @@ function kurzDatum(s) { var t = s.split('-'); return t[2] + '.' + t[1] + '.'; }
 var MONATSNAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 var sheetFrei = false, entwurf = { datum: '', kategorie: KAT[0], betrag: '', notiz: '' };
 var syncLaeuft = false, nochmal = false, verbindung = 'unbekannt', letzterSync = 0, toastTimer = null;
-var PC = window.matchMedia ? window.matchMedia('(min-width:900px)').matches : false;
+var PC = false;   // feste Version
 var offen = {}, suche = '', listeKat = '', TABS = ['uebersicht', 'ueberblick', 'liste', 'einst'];
 
 // ---------------------------------------------------------------- Hilfsfunktionen
@@ -815,46 +845,46 @@ function legendeHtml(arr, gesamt) {
 function neuesteZuerst(l) { return l.slice().sort(function (x, y) { return x.datum === y.datum ? (x.id < y.id ? 1 : -1) : (x.datum < y.datum ? 1 : -1); }); }
 
 function pcUebersicht() {
-  var r = rechne(), h0 = heute(), frac = r.verfuegbar > 0 ? r.rest / r.verfuegbar : 0;
-  var woAnteil = r.planWoche > 0 ? r.woAus / r.planWoche * 100 : 100, d = r.realWoche - r.planWoche;
-  var h = '<div class="p-kpis">' +
-    kpi('#34d399', '💶', 'Noch übrig diesen Monat', euro(r.rest), r.rest < 0, 'von ' + euro(r.verfuegbar) + ' verfügbar · noch ' + r.kalTage + ' Tage', 100 - frac * 100, r.rest < 0,
-      z2('Ausgegeben', euro(r.aus)) + z2('Zeitraum', kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende))) +
-    kpi('#818cf8', '🗓️', 'Mein Wochenbudget (fest)', euro(r.planWoche), false, euro(r.planTag) + ' pro Tag · ändert sich nicht durch Ausgaben', woAnteil, r.woRest < 0,
-      z2('Diese Woche ausgegeben', euro(r.woAus)) + z2('Rest diese Woche', '<span class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</span>')) +
-    kpi('#22d3ee', '🎯', 'Tatsächlich pro Woche', euro(r.realWoche), r.realWoche < 0,
-      Math.abs(d) < 0.005 ? 'Im Plan – gleich wie dein Wochenbudget' : euro(-d) + ' unter dem Wochenbudget', null, false,
-      z2('Pro Tag', euro(r.realTag)) + z2('Tage übrig', String(r.kalTage))) +
-    kpi('#fbbf24', '☀️', 'Heute ausgegeben', euro(r.heuteAus), false, 'Tagesbudget ' + euro(r.planTag), r.planTag > 0 ? r.heuteAus / r.planTag * 100 : 100, r.heuteRest < 0,
-      z2('Rest heute', '<span class="' + (r.heuteRest < 0 ? 'neg' : 'gut') + '">' + euro(r.heuteRest) + '</span>')) + '</div>';
+  var r = rechne(), h0 = heute(), frac = r.verfuegbar > 0 ? Math.max(0, Math.min(100, r.rest / r.verfuegbar * 100)) : 0;
+  var woAnteil = r.planWoche > 0 ? Math.min(100, r.woAus / r.planWoche * 100) : 100;
+  function gz(titel, wert, sub, neg, extra) {
+    return '<div class="s-karte"><div class="s-titel">' + titel + '</div><div class="s-wert' + (neg ? ' neg' : '') + '">' + wert + '</div><div class="s-sub">' + sub + '</div>' + (extra || '') + '</div>';
+  }
+  var h = '<div class="s-drei">' +
+    gz('Noch übrig diesen Monat', euro(r.rest), 'von ' + euro(r.verfuegbar) + ' · noch ' + r.kalTage + ' Tage', r.rest < 0, '<div class="s-bar"><i style="width:' + frac.toFixed(0) + '%"></i></div>') +
+    gz('Mein Wochenbudget', euro(r.planWoche), euro(r.planTag) + ' pro Tag · bleibt fest', false,
+      '<div class="s-bar w"><i class="' + (r.woRest < 0 ? 'rot' : '') + '" style="width:' + woAnteil.toFixed(0) + '%"></i></div>' +
+      '<div class="s-zeilen"><span>Ausgegeben <b>' + euro(r.woAus) + '</b></span><span>Rest <b class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</b></span></div>') +
+    gz('Heute noch frei', euro(r.heuteRest), 'Tagesbudget ' + euro(r.planTag) + ' · heute ausgegeben ' + euro(r.heuteAus), r.heuteRest < 0) + '</div>';
 
   var tage = wochenTage(h0), maxi = Math.max(r.planTag * 1.5, 1);
   tage.forEach(function (t) { if (t.aus > maxi) { maxi = t.aus; } });
-  h += '<div class="p-grid"><div class="karte"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Mo – Sa · Tagesplan ' + euro(r.planTag) + '</span></div><div class="p-chart" style="grid-template-columns:repeat(' + tage.length + ',1fr)">';
+  h += '<div class="p-grid"><div class="karte"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Tagesplan ' + euro(r.planTag) + '</span></div><div class="p-chart" style="grid-template-columns:repeat(' + tage.length + ',1fr)">';
   tage.forEach(function (t) {
     var pct = t.aus ? Math.max(4, Math.round(t.aus / maxi * 100)) : 0, rot = t.aus > r.planTag + 0.005;
     h += '<div class="sp' + (t.heute ? ' heute' : '') + '"><div class="bahn">' + (t.aus ? '<span class="w" style="bottom:calc(' + pct + '% + 4px)">' + euro(t.aus) + '</span>' : '') +
-      '<div class="saeule' + (rot ? ' rot' : '') + (t.zukunft && !t.aus ? ' zu' : '') + '" style="height:' + (t.aus ? pct : 3) + '%"></div></div><small>' + t.n + ' ' + kurzDatum(t.d) + '</small></div>';
+      '<div class="saeule' + (rot ? ' rot' : '') + (t.zukunft && !t.aus ? ' zu' : '') + '" style="height:' + (t.aus ? pct : 3) + '%"></div></div><small>' + t.n + '</small></div>';
   });
   h += '<div class="planlinie" style="bottom:calc(24px + (100% - 24px) * ' + Math.min(1, Math.max(0, r.planTag) / maxi).toFixed(3) + ')"><span>Tagesplan</span></div></div></div>' +
-    '<div class="karte p-neu"><div class="abschnitt"><b>Neue Ausgabe</b><span class="pill"><kbd>N</kbd></span></div>' +
+    '<div class="karte p-neu"><div class="abschnitt"><b>Neue Ausgabe</b></div>' +
     '<input class="betrag" id="pb" inputmode="decimal" autocomplete="off" placeholder="0,00 €">' +
-    '<label>Kategorie <span class="klein">(Alt + 1–6)</span></label><div class="chips" id="pchips">' + chipsHtml(entwurf.kategorie, 'pckat') + '</div>' +
-    '<div class="p-zwei"><div><label>Notiz (optional)</label><input id="pn" autocomplete="off" placeholder="z. B. Netto"></div>' +
+    '<label>Kategorie</label><div class="chips" id="pchips">' + chipsHtml(entwurf.kategorie, 'pckat') + '</div>' +
+    '<div class="p-zwei"><div><label>Notiz</label><input id="pn" autocomplete="off" placeholder="optional"></div>' +
     '<div><label>Datum</label><input type="date" id="pd" value="' + h0 + '"></div></div>' +
-    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pf" style="width:auto"> 🧻 Zählt nicht im Wochenbudget</label><button class="knopf" type="button" data-a="pcsave">Speichern <kbd>Enter</kbd></button></div></div>';
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pf" style="width:auto"> Zählt nicht im Wochenbudget</label>' +
+    '<button class="knopf" type="button" data-a="pcsave">Speichern</button></div></div>';
 
-  var l = neuesteZuerst(daten.ausgaben).slice(0, 8), o = { summen: katSummen(r.anfang, r.ende), gesamt: r.aus };
-  var arr = sortiert(o).filter(function (p) { return p[1] > 0; });
-  h += '<div class="p-grid"><div class="karte"><div class="abschnitt"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ansehen ›</button></div>';
+  var l = neuesteZuerst(daten.ausgaben).slice(0, 6);
+  h += '<div class="p-grid"><div class="karte"><div class="abschnitt"><b>Einblicke</b></div>' + einblickHtml(r) + '</div>' +
+    '<div class="karte"><div class="abschnitt"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ansehen ›</button></div>';
   if (l.length) {
-    h += '<table class="tabelle"><thead><tr><th>Datum</th><th>Kategorie</th><th>Notiz</th><th class="re">Betrag</th></tr></thead><tbody>' + l.map(function (a) {
-      return '<tr class="klick" data-a="bearbeiten" data-i="' + esc(a.id) + '"><td>' + esc(datumSchoen(a.datum)) + '</td><td>' + kpill(a.kategorie) + '</td><td>' + esc(a.notiz || '') + '</td><td class="betr">' + euro(a.betrag) + '</td></tr>';
+    h += '<table class="tabelle"><tbody>' + l.map(function (a) {
+      return '<tr><td>' + esc(datumSchoen(a.datum)) + '</td><td>' + kpill(a.kategorie) + '</td><td>' + esc(a.notiz || '') + '</td><td class="betr">' + euro(a.betrag) + '</td>' +
+        '<td class="aktion"><button class="icb" type="button" data-a="bearbeiten" data-i="' + esc(a.id) + '" title="Bearbeiten">✎</button> <button class="icb rot" type="button" data-a="loeschen" data-i="' + esc(a.id) + '" title="Löschen">✕</button></td></tr>';
     }).join('') + '</tbody></table>';
-  } else { h += '<div class="klein">Noch keine Ausgaben – rechts oben die erste eintragen.</div>'; }
-  h += '</div><div class="karte"><div class="abschnitt"><b>Nach Kategorie</b><span class="pill">' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div>' +
-    (arr.length ? '<div class="donut">' + donutSvg(arr, o.gesamt, 200) + '</div>' + legendeHtml(arr, o.gesamt) : '<div class="klein">Noch keine Ausgaben in diesem Monat.</div>') + '</div></div>';
-  if (queue.length) { h += '<div class="klein warte" style="text-align:center">' + queue.length + ' Änderung(en) werden gesendet, sobald der Server erreichbar ist.</div>'; }
+  } else { h += '<div class="klein">Noch keine Ausgaben.</div>'; }
+  h += '</div></div>';
+  if (queue.length) { h += '<div class="klein warte" style="text-align:center;margin-top:14px">' + queue.length + ' Änderung(en) werden gesendet, sobald der Server erreichbar ist.</div>'; }
   return h;
 }
 
@@ -997,6 +1027,7 @@ function viewEinst() {
 
 // ---- Ultra Premium: Einblicke, Farben, Notiz-Vorschläge --------------------------------------------
 var FARBEN = { gruen: ['#34d399', '#0f3d30'], violett: ['#a78bfa', '#2e2459'], blau: ['#38bdf8', '#0c3a52'], pink: ['#f472b6', '#4a1634'] };
+function stilSetzen(n) { document.body.classList.remove('stil-clean', 'stil-modern'); document.body.classList.add(n === 'clean' ? 'stil-clean' : 'stil-modern'); }
 function farbeSetzen(n) {
   var f = FARBEN[n] || FARBEN.gruen, r = document.documentElement.style;
   r.setProperty('--akzent', f[0]); r.setProperty('--akzent2', f[1]);
@@ -1004,7 +1035,9 @@ function farbeSetzen(n) {
 function designHtml() {
   var cur = localStorage.getItem('budget2_farbe') || 'gruen';
   return '<div class="karte">' + tk('🎨', 'Farbe', 'Premium') + '<div class="klein">Wähle deine Akzentfarbe.</div><div class="farben">' +
-    Object.keys(FARBEN).map(function (n) { return '<button type="button" class="farbe' + (n === cur ? ' an' : '') + '" style="--f:' + FARBEN[n][0] + '" data-a="farbe" data-i="' + n + '" aria-label="' + n + '"></button>'; }).join('') + '</div></div>';
+    Object.keys(FARBEN).map(function (n) { return '<button type="button" class="farbe' + (n === cur ? ' an' : '') + '" style="--f:' + FARBEN[n][0] + '" data-a="farbe" data-i="' + n + '" aria-label="' + n + '"></button>'; }).join('') + '</div>' +
+    '<div class="klein" style="margin-top:14px">Stil (am PC)</div><div class="chips">' +
+    [['modern', 'Modern'], ['clean', 'Clean &amp; schmal']].map(function (x) { return '<button type="button" class="chip' + (x[0] === " + st + " ? ' an' : '') + '" data-a="stil" data-i="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
 }
 function helpHtml() {
   function z(t, x) { return '<div class="einblick"><span>›</span><span><b>' + t + '</b><br><span class="klein">' + x + '</span></span></div>'; }
@@ -1152,6 +1185,7 @@ function speichern() {
 
 function aktion(a, i) {
   if (a === 'frei') { sheetFrei = !sheetFrei; el('freibtn').className = 'chip' + (sheetFrei ? ' an' : ''); return; }
+  if (a === 'stil') { localStorage.setItem('budget2_stil', i); stilSetzen(i); zeige(); return; }
   if (a === 'farbe') { localStorage.setItem('budget2_farbe', i); farbeSetzen(i); zeige(); return; }
   if (a === 'notizv') { el('n').value = i; return; }
   if (a === 'plusb') { var f = el('b'); f.value = zahlSchoen(Math.round(((zahl(f.value) || 0) + Number(i)) * 100) / 100); f.focus(); return; }
@@ -1258,7 +1292,7 @@ document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'delok') { el('delgo').disabled = e.target.value.trim().toUpperCase() !== 'LÖSCHEN'; }
 });
 if (window.matchMedia) {
-  var mq = window.matchMedia('(min-width:900px)'), wechsel = function (ev) { PC = ev.matches; zeige(); };
+  var mq = window.matchMedia('(min-width:900px)'), wechsel = function (ev) { /* feste Version: kein Umschalten */ };
   if (mq.addEventListener) { mq.addEventListener('change', wechsel); } else if (mq.addListener) { mq.addListener(wechsel); }
 }
 
@@ -1279,6 +1313,7 @@ if ('serviceWorker' in navigator && /QtWebEngine/.test(navigator.userAgent)) {
 }
 
 farbeSetzen(localStorage.getItem('budget2_farbe') || 'gruen');
+stilSetzen(localStorage.getItem('budget2_stil') || 'modern');
 zeige(); animiere();
 sync();
 })();
