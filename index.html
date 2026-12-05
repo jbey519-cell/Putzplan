@@ -13,381 +13,207 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Budget</title>
 <style>
+/* ===== Budget · Ultra Premium 2 — ein Stylesheet, Farbwelten + 4 Stile über Variablen ===== */
 :root{
-  --bg:#0b0d12; --karte:#141821; --karte2:#1b2030; --rand:#262d3f;
-  --text:#e8ecf4; --leise:#8b95ab; --akzent:#34d399; --akzent2:#0f3d30;
-  --rot:#fb7185; --gelb:#fbbf24;
+  --bg:#070b17;--karte:#0f1730;--karte2:#162043;--rand:#222d54;--text:#eef2ff;--leise:#8a96b8;
+  --akzent:#4f8cff;--akzent2:#14284f;--akzent3:#8b5cf6;--onakz:#fff;--rot:#fb7185;--gelb:#fbbf24;--gruen:#34d399;
+  --r:22px;--kbg:color-mix(in srgb,var(--karte) 74%,transparent);--kbord:1px solid var(--rand);--kfx:0 12px 32px rgba(0,0,0,.28);--blur:blur(14px);
+  --hbg:linear-gradient(135deg,color-mix(in srgb,var(--akzent) 68%,#000),color-mix(in srgb,var(--akzent3) 66%,#000));
+  --hbord:1px solid rgba(255,255,255,.16);--hfx:0 22px 50px color-mix(in srgb,var(--akzent) 28%,transparent);--htext:#fff;
+  --bgfx:radial-gradient(900px 520px at 88% -8%,color-mix(in srgb,var(--akzent3) 20%,transparent),transparent),radial-gradient(800px 520px at -8% 6%,color-mix(in srgb,var(--akzent) 18%,transparent),transparent);
+  --knopf:linear-gradient(135deg,var(--akzent),var(--akzent3));--navbg:color-mix(in srgb,var(--karte) 84%,transparent);--balken:linear-gradient(180deg,var(--akzent),var(--akzent3));
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding-top:env(safe-area-inset-top);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rand)}
-header h1{margin:0;font-size:18px;letter-spacing:.3px}
-header h1 span{color:var(--akzent)}
-#status{border:1px solid var(--rand);background:var(--karte);color:var(--leise);border-radius:999px;padding:6px 12px;font-size:13px}
-#status.ok{color:var(--akzent);border-color:#1d5c47}
-#status.off{color:var(--gelb);border-color:#6b5316}
-#status.sync{color:#7dd3fc;border-color:#1e4a63}
-main{max-width:560px;margin:0 auto;padding:14px}
-.karte{background:var(--karte);border:1px solid var(--rand);border-radius:16px;padding:14px;margin-bottom:12px}
-.karte.hero{background:linear-gradient(160deg,#10281f 0%,var(--karte) 70%);border-color:#1d5c47}
-.klein{font-size:13px;color:var(--leise)}
-.gross{font-size:40px;font-weight:800;letter-spacing:-.5px;margin:4px 0}
-.gross.neg{color:var(--rot)}
-.zeile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rand)}
-.zeile:last-child{border-bottom:0}
-.balken{background:var(--akzent);height:6px;border-radius:3px;margin:0 0 6px;opacity:.85}
-label{display:block;font-size:13px;color:var(--leise);margin:10px 0 4px}
-input,select{width:100%;padding:13px 12px;font-size:16px;color:var(--text);background:var(--karte2);border:1px solid var(--rand);border-radius:12px;outline:none}
-input:focus,select:focus{border-color:var(--akzent)}
-input[type=date]{color-scheme:dark}
-input.betrag{font-size:30px;font-weight:700;text-align:center;padding:16px 12px}
+/* Stile */
+body.stil-flach{--r:14px;--kbg:var(--karte);--kfx:none;--blur:none;--hbg:color-mix(in srgb,var(--akzent) 24%,var(--karte));--hbord:1px solid color-mix(in srgb,var(--akzent) 45%,var(--rand));--hfx:none;--htext:var(--text);
+  --bgfx:linear-gradient(transparent,transparent);--knopf:var(--akzent);--balken:var(--akzent);--navbg:var(--karte)}
+body.stil-kontur{--r:10px;--kbg:transparent;--kbord:1.5px solid color-mix(in srgb,var(--akzent) 38%,var(--rand));--kfx:none;--blur:none;--hbg:transparent;--hbord:2px solid var(--akzent);
+  --hfx:0 0 26px color-mix(in srgb,var(--akzent) 24%,transparent);--htext:var(--text);--bgfx:linear-gradient(transparent,transparent);--knopf:transparent;--balken:var(--akzent);--navbg:color-mix(in srgb,var(--bg) 92%,transparent)}
+body.stil-weich{--r:30px;--kbg:var(--karte);--kbord:1px solid transparent;--kfx:9px 9px 22px rgba(0,0,0,.45),-7px -7px 18px rgba(255,255,255,.04);--blur:none;
+  --hfx:10px 10px 26px rgba(0,0,0,.5),-6px -6px 16px rgba(255,255,255,.04);--bgfx:linear-gradient(transparent,transparent);--navbg:var(--karte)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:var(--rand) transparent}
+html,body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+html{background:var(--bg)}
+body{background:var(--bgfx),var(--bg);background-attachment:fixed;padding:env(safe-area-inset-top) 0 calc(112px + env(safe-area-inset-bottom))}
 button{font:inherit;color:var(--text)}
-.knopf{width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#04140d;background:var(--akzent);border:0;border-radius:12px}
-.knopf:active{filter:brightness(.85)}
-.knopf.grau{background:var(--karte2);color:var(--text);border:1px solid var(--rand)}
-.knopf.rot{background:#3a1820;color:var(--rot);border:1px solid #5b2431}
-.klein-knopf{padding:8px 14px;font-size:14px;background:var(--karte2);border:1px solid var(--rand);border-radius:10px}
-.klein-knopf.rot{color:var(--rot);border-color:#5b2431}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.chip{padding:10px 14px;font-size:15px;background:var(--karte2);border:1px solid var(--rand);border-radius:999px}
-.chip.an{background:var(--akzent2);border-color:var(--akzent);color:var(--akzent);font-weight:700}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--karte2);border:1px solid var(--rand);font-size:12px;color:var(--leise)}
-.warte{color:var(--gelb)}
-.fixzeile{display:grid;grid-template-columns:1fr 84px 56px auto;gap:6px;margin-bottom:8px;align-items:center}
-.fixkopf{display:grid;grid-template-columns:1fr 84px 56px 40px;gap:6px;margin-bottom:4px;font-size:12px;color:var(--leise)}
-.fixkopf span:nth-child(2),.fixkopf span:nth-child(3){text-align:center}
-.fixsumme{display:flex;justify-content:space-between;padding:12px 2px 2px;font-weight:700}
-.tabakzahl{display:flex;gap:10px;margin:8px 0 4px}
-.tabakzahl div{flex:1;background:var(--karte2);border:1px solid var(--rand);border-radius:12px;padding:10px;text-align:center}
-.tabakzahl b{display:block;font-size:20px}
-.fixzeile input{padding:11px 8px;min-width:0}
-.fixzeile input.mitte{text-align:center}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(11,13,18,.96);backdrop-filter:blur(8px);
-  border-top:1px solid var(--rand);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:9px 2px 8px;background:none;border:0;color:var(--leise);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button .ik{font-size:21px;line-height:1}
-nav button.aktiv{color:var(--akzent)}
-#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
-  background:#10281f;border:1px solid var(--akzent);color:var(--akzent);padding:10px 18px;border-radius:999px;font-size:15px;
-  transition:all .25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
-#toast.zeigt{opacity:1;transform:translateX(-50%) translateY(0)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 8px;background:linear-gradient(var(--bg) 55%,transparent)}
+header h1{margin:0;font-size:19px;letter-spacing:.2px}header h1 span{color:var(--akzent)}
+.ultra{font-style:normal;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 7px;margin-left:6px;border-radius:999px;vertical-align:3px;color:#1a1200;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.ptitel,.navlogo,.fabtext,.navhint{display:none}
+#status{white-space:nowrap;flex:none;border:1px solid var(--rand);background:var(--karte);color:var(--leise);border-radius:999px;padding:6px 12px;font-size:13px}
+#status.ok{color:var(--gruen);border-color:color-mix(in srgb,var(--gruen) 40%,var(--rand))}
+#status.off{color:var(--gelb);border-color:#6b5316}#status.sync{color:#7dd3fc;border-color:#1e4a63}
+main{max-width:620px;margin:0 auto;padding:6px 14px}
+
+/* Karten */
+.karte{background:var(--kbg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:var(--kbord);border-radius:var(--r);box-shadow:var(--kfx);padding:18px;margin-bottom:14px}
+.klein{font-size:13px;color:var(--leise)}.neg{color:var(--rot)}.gut{color:var(--akzent)}.warte{color:var(--gelb)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--karte2);border:1px solid var(--rand);font-size:12px;color:var(--leise);white-space:nowrap}
+.pill.top{color:var(--akzent);border-color:var(--akzent)}
+.abschnitt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.abschnitt b{font-size:15px;letter-spacing:.2px}
+.tk{display:flex;align-items:center;gap:10px;margin:0 0 12px}.tk b{flex:1;font-size:15px}
+.tk-ik,.kk-ik{width:34px;height:34px;display:grid;place-items:center;font-size:18px;border-radius:11px;background:color-mix(in srgb,var(--c,var(--akzent)) 22%,transparent)}
+.hinweis{font-size:12px;color:var(--leise);text-align:center;margin:10px 8px 0;line-height:1.5}
 hr{border:0;border-top:1px solid var(--rand);margin:12px 0}
-.plan{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0 6px}
-.plan small{font-size:15px;font-weight:600;color:var(--leise)}
-.neg{color:var(--rot)}
-.fortschritt{background:var(--karte2);height:8px;border-radius:4px;margin:6px 0 8px;overflow:hidden}
-.fortschritt i{display:block;height:100%;background:var(--akzent);border-radius:4px}
-.fortschritt i.rot{background:var(--rot)}
-.monatskopf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
-.monatskopf span{text-align:center;font-size:14px;flex:1}
-.pfeil{width:42px;padding:8px 0;font-size:16px;background:var(--karte2);border:1px solid var(--rand);border-radius:10px}
-.pfeil:disabled{opacity:.3}
-.donut{display:flex;justify-content:center;margin:4px 0 10px}
-.punkt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.zeile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rand)}.zeile:last-child{border-bottom:0}
+.punkt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none}
 
-/* ---- Design 2: ruhiger, größere Karten, klare Hierarchie ---- */
-:root{--bg:#090b10;--karte:#12161f;--karte2:#1a2030;--rand:#232a3b;--r:20px}
-body{background:radial-gradient(1200px 500px at 50% -120px,#10281f 0%,transparent 70%),var(--bg);background-attachment:fixed;font-variant-numeric:tabular-nums}
-main{padding:14px 14px 8px}
-.karte{border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25)}
-.karte.hero{background:linear-gradient(150deg,#12362a 0%,#12161f 75%);border-color:#1d5c47;padding:18px}
-.abschnitt{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
-.abschnitt b{font-size:15px;letter-spacing:.2px}
-.herozeile{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.herozeile .gross{font-size:38px;margin:2px 0 4px}
-.ring{width:96px;height:96px;flex:none}
-.pillen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
-.kachel{background:var(--karte2);border:1px solid var(--rand);border-radius:14px;padding:11px 8px;text-align:center}
-.kachel b{display:block;font-size:17px;margin-top:3px}
-.kachel .klein{font-size:12px}
-.woche{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:96px;margin:12px 0 4px;align-items:end;position:relative}
-.tag{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
-.saeule{width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:#2a8f6e;min-height:3px}
-.saeule.rot{background:var(--rot)}
-.saeule.zu{background:var(--karte2);border:1px dashed var(--rand)}
-.tag small{font-size:11px;color:var(--leise)}
-.tag.heute small{color:var(--akzent);font-weight:700}
-.planlinie{position:absolute;left:0;right:0;border-top:1px dashed #3a4560;pointer-events:none}
-.planlinie span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--leise)}
-.fortschritt{height:10px;border-radius:5px}
-.fortschritt i{border-radius:5px}
-.monatskopf{margin:0 0 12px}
-.tag-label{font-size:12px;color:var(--leise)}
+/* Hero: EINE Kachel mit allem */
+.hero2{background:var(--hbg);border:var(--hbord);box-shadow:var(--hfx);color:var(--htext);border-radius:calc(var(--r) + 6px);padding:22px;margin-bottom:14px}
+.hkopf{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.hero2 .lbl{font-size:13px;opacity:.8}
+.hero2 .num{font-size:clamp(30px,9.4vw,46px);font-weight:800;letter-spacing:-1.5px;margin:4px 0;white-space:nowrap}.hero2 .num.neg{color:#fecdd3}
+.ring{width:88px;height:88px;flex:none}.ring .rtr{stroke:var(--htext);stroke-opacity:.15}.ring text{fill:var(--htext);font-family:system-ui,sans-serif}.ring .rt2{opacity:.65}
+.hbar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--htext) 16%,transparent);margin:16px 0 8px;overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:4px;background:var(--htext);opacity:.92;transform-origin:left}.hbar i.rot{background:#fecdd3}
+.hdat{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;opacity:.85}
+.hpill{display:inline-block;margin-top:6px;padding:3px 11px;border-radius:999px;font-size:12px;background:color-mix(in srgb,var(--htext) 14%,transparent)}
+.hmini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.hm{background:color-mix(in srgb,var(--htext) 9%,transparent);border:1px solid color-mix(in srgb,var(--htext) 13%,transparent);border-radius:16px;padding:11px 9px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.hmt{font-size:11.5px;opacity:.82}.hmw{font-size:clamp(14px,4.4vw,18px);white-space:nowrap}.hmw.neg{color:#fecdd3}.hms{font-size:10.5px;opacity:.7;white-space:nowrap}
+
+/* Formulare, Knöpfe */
+label{display:block;font-size:13px;color:var(--leise);margin:10px 0 4px}
+input,select{width:100%;padding:13px 12px;font-size:16px;color:var(--text);background:var(--karte2);border:1px solid var(--rand);border-radius:13px;outline:none}
+input:focus,select:focus{border-color:var(--akzent)}input[type=date]{color-scheme:dark}input[type=checkbox]{accent-color:var(--akzent)}
+input.betrag{font-size:30px;font-weight:700;text-align:center;padding:16px 12px}
+.knopf{width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:var(--onakz);background:var(--knopf);border:0;border-radius:14px;box-shadow:0 6px 18px color-mix(in srgb,var(--akzent) 26%,transparent);transition:transform .12s,filter .12s}
+.knopf:active{transform:scale(.98);filter:brightness(.9)}.knopf:disabled{opacity:.4}
+.knopf.grau{background:var(--karte2);color:var(--text);border:1px solid var(--rand);box-shadow:none}
+.knopf.rot{background:#3a1820;color:var(--rot);border:1px solid #5b2431;box-shadow:none}
+.klein-knopf{padding:8px 14px;font-size:14px;background:var(--karte2);border:1px solid var(--rand);border-radius:11px}.klein-knopf.rot{color:var(--rot);border-color:#5b2431}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{padding:10px 14px;font-size:15px;background:var(--karte2);border:1px solid var(--rand);border-radius:999px;transition:all .15s}
+.chip.an{background:var(--akzent2);border-color:var(--akzent);color:var(--akzent);font-weight:700}
+.chips.quick{margin:10px 0 2px}.chips.quick .chip{padding:7px 14px;font-size:14px;color:var(--akzent)}
+.seg{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--kbg);border:var(--kbord);border-radius:15px}
+.seg button{flex:1;padding:10px;border:0;border-radius:11px;background:none;color:var(--leise);font-weight:700;font-size:15px}.seg button.an{background:var(--akzent2);color:var(--akzent)}
+.monatskopf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}.monatskopf span{text-align:center;font-size:14px;flex:1}
+.pfeil{width:42px;padding:8px 0;font-size:16px;background:var(--karte2);border:1px solid var(--rand);border-radius:11px}.pfeil:disabled{opacity:.3}
+.fixzeile{display:grid;grid-template-columns:1fr 84px 56px auto;gap:6px;margin-bottom:8px;align-items:center}
+.fixkopf{display:grid;grid-template-columns:1fr 84px 56px 40px;gap:6px;margin-bottom:4px;font-size:12px;color:var(--leise)}.fixkopf span:nth-child(2),.fixkopf span:nth-child(3){text-align:center}
+.fixzeile input{padding:11px 8px;min-width:0}.fixzeile input.mitte{text-align:center}.fixsumme{display:flex;justify-content:space-between;padding:12px 2px 2px;font-weight:700}
+
+/* Woche + Verlauf (Balken) */
+.wpro{margin:0 0 6px}.wprot{display:flex;justify-content:space-between;font-size:13px;color:var(--leise)}.wprot b{color:var(--text)}.wprot b.neg{color:var(--rot)}.wprot b.gut{color:var(--akzent)}
+.wbar{height:6px;border-radius:3px;background:var(--karte2);margin-top:8px;overflow:hidden}.wbar i{display:block;height:100%;background:var(--akzent);border-radius:3px;transform-origin:left}.wbar i.rot{background:var(--rot)}
+.wk,.tr{position:relative;display:grid;gap:8px;height:170px;margin-top:14px}
+.wt,.tb{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0;background:none;border:0;padding:0;color:inherit;border-radius:13px;transition:background .15s}
+button.wt,button.tb{cursor:pointer}button.wt:hover,button.tb:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.wt.sel,.tb.an{background:color-mix(in srgb,var(--akzent) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 45%,transparent)}
+.wt small,.tb small{font-size:12px;color:var(--leise);height:22px;line-height:22px;white-space:nowrap}.wt.heute small,.tb.an small{color:var(--text);font-weight:700}
+.wb,.tbahn{position:relative;flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.wb i,.tbahn i{position:relative;display:block;width:60%;max-width:46px;border-radius:9px 9px 4px 4px;background:var(--balken);transform-origin:bottom}
+.wb i.rot,.tbahn i.rot{background:linear-gradient(180deg,var(--rot),color-mix(in srgb,var(--rot) 55%,#000))}.wb i.zu{opacity:.28}
+.wb em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;white-space:nowrap;font-style:normal;font-size:11px;color:var(--leise)}
+.wp{position:absolute;left:0;right:0;border-top:1px dashed color-mix(in srgb,var(--text) 32%,transparent);pointer-events:none}
+.wtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.wtools .chip{padding:8px 14px;font-size:14px}
+.wdetail{margin-top:14px;padding-top:14px;border-top:1px solid var(--rand)}
+.tw{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;color:var(--leise)}
+.tbud{position:absolute;left:6%;right:6%;border-top:2px dashed color-mix(in srgb,var(--text) 70%,transparent);text-decoration:none;pointer-events:none}
+.tleg{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:12px;color:var(--leise)}
+.tleg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;background:var(--akzent)}.tleg i.lr{background:var(--rot)}
+.tleg u{display:inline-block;width:14px;border-top:2px dashed var(--text);vertical-align:3px;text-decoration:none}
+.tv{width:100%;height:auto;display:block}.tv text{font-family:system-ui,sans-serif;font-size:9px;fill:var(--leise)}
+.tv .tvb{stroke:var(--text);stroke-opacity:.4;stroke-dasharray:4 4}.tv .tvp{fill:none;stroke:var(--leise);stroke-width:1.6;stroke-dasharray:3 4}
+.tv .tva{fill:none;stroke:var(--akzent);stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}.tv .tva.rot{stroke:var(--rot)}.tv .tvd{fill:var(--akzent)}.tv .tvd.rot{fill:var(--rot)}
+
+/* Ausgaben-Zeilen */
+.tx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;margin-bottom:8px;color:var(--text);background:color-mix(in srgb,var(--text) 3%,transparent);border:1px solid var(--rand);border-radius:16px}
+.tx:hover{border-color:var(--akzent)}.tx .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+.tx .tt{flex:1;display:flex;flex-direction:column;min-width:0}.tx .tt b,.tx .tt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx small{color:var(--leise);font-size:12.5px}
+.eintrag{width:100%;background:none;border:0;border-bottom:1px solid var(--rand);text-align:left;font-size:15px}.eintrag:last-child{border-bottom:0}
+
+/* Überblick: Donut, Kategorien */
+.donut{display:flex;justify-content:center;margin:2px 0 12px}.dsv text{font-family:system-ui,sans-serif}.dsv .dt1{fill:var(--leise)}.dsv .dt2{fill:var(--text)}
+.dseg{cursor:pointer;transition:stroke-width .2s,opacity .2s}.dseg.dim{opacity:.3}
+.lg{display:flex;align-items:center;gap:6px;width:100%;padding:9px 8px;background:none;border:0;border-radius:11px;text-align:left}.lg:hover,.lg.an{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.lg .lgn{flex:1}.lg .lgp{font-size:12px;color:var(--leise)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kk{text-align:left;background:var(--kbg);border:var(--kbord);border-radius:calc(var(--r) - 4px);box-shadow:var(--kfx);padding:13px;display:flex;flex-direction:column;gap:3px;transition:transform .15s}.kk:active{transform:scale(.97)}.kk.leer{opacity:.5}
+.kk-kopf{display:flex;justify-content:space-between;align-items:center}.kk-name{font-size:13px;color:var(--leise);margin-top:6px}.kk-wert{font-size:20px}
+.kk-bar{height:6px;border-radius:3px;background:var(--karte2);overflow:hidden;margin:4px 0}.kk-bar i{display:block;height:100%;background:var(--c);border-radius:3px;transform-origin:left}
+.gk{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}.gk-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gk-info b{font-size:15px}
+.gk-pfeil{color:var(--leise);font-size:20px;line-height:1;transition:transform .15s;display:inline-block}.gk-pfeil.auf{transform:rotate(90deg)}.gk-liste{margin-top:10px;border-top:1px solid var(--rand)}
+.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}.kachel{background:var(--karte2);border:1px solid var(--rand);border-radius:14px;padding:11px 8px;text-align:center}.kachel b{display:block;font-size:17px;margin-top:3px}
+.karte.hero{--c:var(--akzent)}.gross{font-size:38px;font-weight:800;letter-spacing:-.5px;margin:4px 0}.pillen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fortschritt{height:10px;border-radius:5px;background:var(--karte2);margin:12px 0 8px;overflow:hidden}.fortschritt i{display:block;height:100%;border-radius:5px;background:var(--c,var(--akzent))}.fortschritt i.rot{background:var(--rot)}
+
+/* Einblicke, Design, Gefahr */
+.einblick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rand);font-size:14px;line-height:1.45}.einblick:first-of-type{border-top:0}.einblick span:first-child{font-size:18px}
+.tmgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 4px}
+.tm{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--karte2);border:1px solid var(--rand);border-radius:14px;text-align:left;font-size:14px}.tm.an{border-color:var(--akzent);box-shadow:0 0 0 1px var(--akzent)}
+.tmf{width:30px;height:30px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.2)}
+.gefahr{border-color:#5b2431;background:linear-gradient(160deg,#2a1219,var(--karte) 70%)}.gefahr .knopf.rot{background:#4a1c27}
+
+/* Navigation, Fenster, Hinweis */
+nav{position:fixed;z-index:6;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;border-radius:26px;background:var(--navbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--rand);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+nav button{position:relative;flex:1;padding:10px 2px 8px;background:none;border:0;color:var(--leise);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button.aktiv{color:var(--akzent)}
-nav button{padding:10px 2px 8px;gap:3px}
-.legende .zeile{padding:10px 0}
+nav button.aktiv{color:var(--akzent)}nav button.aktiv:not(.fab)::before{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--akzent)}
+nav button.fab{flex:none;width:58px;height:58px;margin:0 8px 10px;padding:0;border-radius:50%;justify-content:center;align-items:center;background:var(--knopf);color:var(--onakz);box-shadow:0 6px 22px color-mix(in srgb,var(--akzent) 45%,transparent);transform:translateY(-12px)}
+nav button.fab svg{width:28px;height:28px;stroke-width:2.6}nav button.fab:active{filter:brightness(.88)}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--karte);border:1px solid var(--akzent);color:var(--akzent);padding:10px 18px;border-radius:999px;font-size:15px;transition:all .25s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+#toast.zeigt{opacity:1;transform:translateX(-50%) translateY(0)}
+.sheetbg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:none;align-items:flex-end;backdrop-filter:blur(3px)}.sheetbg.auf{display:flex;animation:blende .2s both}
+.sheet{width:100%;max-width:560px;margin:0 auto;background:var(--karte);border:1px solid var(--rand);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sheetbg.auf .sheet{animation:rauf .3s cubic-bezier(.2,.9,.3,1) both}.griff{width:44px;height:5px;border-radius:3px;background:var(--rand);margin:0 auto 12px}
+.bento{display:flex;flex-direction:column;gap:14px}.bento>*{margin:0;display:flex;flex-direction:column}.bento>*>.hero2,.bento>*>.karte{flex:1;margin:0}
+.txgrid{columns:1}.egrid .karte{break-inside:avoid}
 
-/* ---- Design 3: Kacheln, Plus-Button, Fenster für neue Ausgabe ---- */
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-.karte.hero{background:linear-gradient(150deg,color-mix(in srgb,var(--c,#34d399) 22%,#12161f) 0%,#12161f 78%);border-color:color-mix(in srgb,var(--c,#34d399) 45%,#232a3b)}
-.tk{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.tk b{flex:1;font-size:15px;letter-spacing:.2px}
-.tk-ik{width:34px;height:34px;display:grid;place-items:center;font-size:18px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--rand)}
-.gut{color:var(--akzent)}
-.plan{font-size:36px}
-.seg{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--karte);border:1px solid var(--rand);border-radius:14px}
-.seg button{flex:1;padding:10px;border:0;border-radius:10px;background:none;color:var(--leise);font-weight:700;font-size:15px}
-.seg button.an{background:var(--akzent2);color:var(--akzent)}
-.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.kk{text-align:left;background:var(--karte);border:1px solid var(--rand);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:3px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.kk:active{filter:brightness(.88)}
-.kk.leer{opacity:.5}
-.kk-kopf{display:flex;justify-content:space-between;align-items:center}
-.kk-ik{width:34px;height:34px;display:grid;place-items:center;font-size:18px;border-radius:11px;background:color-mix(in srgb,var(--c) 22%,transparent)}
-.kk-name{font-size:13px;color:var(--leise);margin-top:6px}
-.kk-wert{font-size:20px}
-.kk-bar{height:6px;border-radius:3px;background:var(--karte2);overflow:hidden;margin:4px 0}
-.kk-bar i{display:block;height:100%;background:var(--c);border-radius:3px}
-.pill.top{color:var(--akzent);border-color:#1d5c47}
-.jahr{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:100px;align-items:end;margin:6px 0 4px}
-.jahr .tag{height:100%}
-.jahr .saeule{max-width:18px}
-.eintrag{width:100%;background:none;border:0;border-bottom:1px solid var(--rand);text-align:left;font-size:15px}
-.eintrag:last-child{border-bottom:0}
-nav{align-items:flex-end}
-nav button.fab{flex:none;width:58px;height:58px;margin:0 8px 8px;padding:0;border-radius:50%;justify-content:center;align-items:center;
-  background:linear-gradient(145deg,#4ade80,#10b981);color:#04140d;box-shadow:0 6px 20px rgba(52,211,153,.4);transform:translateY(-12px)}
-nav button.fab svg{width:28px;height:28px;stroke-width:2.6}
-nav button.fab:active{filter:brightness(.85)}
-.sheetbg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:none;align-items:flex-end;backdrop-filter:blur(3px)}
-.sheetbg.auf{display:flex}
-.sheet{width:100%;max-width:560px;margin:0 auto;background:var(--karte);border:1px solid var(--rand);border-bottom:0;border-radius:26px 26px 0 0;
-  padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
-.griff{width:44px;height:5px;border-radius:3px;background:var(--rand);margin:0 auto 12px}
-
-/* ---- Farben: jede Kachel mit eigener Farbe ---- */
-.karte.hero .saeule{background:var(--c);opacity:.85}
-.karte.hero .saeule.rot{background:var(--rot);opacity:1}
-.karte.hero .saeule.zu{background:var(--karte2);opacity:1}
-.karte.hero .fortschritt i{background:var(--c)}
-.karte.hero .fortschritt i.rot{background:var(--rot)}
-.karte.hero .tk-ik{background:color-mix(in srgb,var(--c) 24%,transparent);border-color:color-mix(in srgb,var(--c) 40%,transparent)}
-.tag{justify-content:flex-start}
-.sb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}
-.woche{align-items:stretch}
-.ptitel,.navlogo,.fabtext,.herobalken{display:none}
-
-/* ---- Liste: Kategorien zusammengefasst ---- */
-.gk{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
-.gk-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.gk-info b{font-size:15px}
-.gk-pfeil{color:var(--leise);font-size:20px;line-height:1;transition:transform .15s;display:inline-block}
-.gk-pfeil.auf{transform:rotate(90deg)}
-.gk-liste{margin-top:10px;border-top:1px solid var(--rand)}
-.hinweis{font-size:12px;color:var(--leise);text-align:center;margin:8px 8px 0;line-height:1.5}
-.navhint{display:none}
-
-/* ---- PC-Programm: eigene Ansichten (Seitenleiste, Kennzahlen, Tabellen, Eingabe-Panel) ---- */
+/* PC-Programm: Tabellen, Kennzahlen, Werkzeugleiste */
 body.pc kbd{font:600 11px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border-radius:6px;background:var(--karte2);border:1px solid var(--rand);color:var(--text)}
-.p-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:18px}
-.p-kpis.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
-.p-kpi{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,#12161f) 0%,#12161f 80%);border:1px solid color-mix(in srgb,var(--c) 40%,#232a3b);border-radius:18px;padding:18px 20px;min-width:0}
-.p-kpi .lab{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--leise);margin-bottom:6px}
-.p-kpi .wert{font-size:32px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
-.p-kpi .wert.neg{color:var(--rot)}
-.p-kpi .sub{font-size:13px;color:var(--leise);margin-top:2px}
-.p-kpi .fortschritt{margin:12px 0 8px}
-.p-kpi .fortschritt i{background:var(--c)}
-.p-kpi .fortschritt i.rot{background:var(--rot)}
-.p-kpi .zeile2{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--leise);margin-top:4px}
-.p-kpi .zeile2 b{color:var(--text)}
-.p-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:18px;margin-bottom:18px;align-items:start}
-.p-grid.gleich{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
-.p-grid .karte{margin:0}
-.p-chart{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:14px;height:230px;margin:8px 0 0}
-.p-chart .sp{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0;background:none;border:0;padding:0;color:inherit;font:inherit}
-.p-chart .bahn{position:relative;flex:1;width:100%}
-.p-chart .w{position:absolute;left:-6px;right:-6px;text-align:center;font-size:12px;color:var(--leise);white-space:nowrap}
-.p-chart .saeule{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:62%;max-width:60px;background:var(--akzent);opacity:.85;border-radius:9px 9px 4px 4px;min-height:3px}
-.p-chart .saeule.rot{background:var(--rot);opacity:1}
-.p-chart .saeule.zu{background:var(--karte2);border:1px dashed var(--rand);opacity:1}
-.p-chart small{font-size:12px;line-height:18px;color:var(--leise);white-space:nowrap}
-.p-chart .sp.heute small,.p-chart .sp.an small{color:var(--akzent);font-weight:700}
-.p-chart button.sp{cursor:pointer;border-radius:10px}
-.p-chart button.sp:hover{background:rgba(255,255,255,.04)}
-.p-chart button.sp.an .saeule{background:#34d399;opacity:1}
-.p-zwei{display:grid;grid-template-columns:1fr 160px;gap:12px}
-.tabelle{width:100%;border-collapse:collapse;font-size:14px}
-.tabelle th{text-align:left;font-weight:600;font-size:12px;color:var(--leise);padding:8px 12px;border-bottom:1px solid var(--rand)}
-.tabelle td{padding:10px 12px;border-bottom:1px solid #1b2130;vertical-align:middle}
-.tabelle .re{text-align:right}
-.tabelle td.betr{font-weight:700;text-align:right;white-space:nowrap}
-.tabelle tr.klick{cursor:pointer}
-.tabelle tr.klick:hover td{background:rgba(255,255,255,.035)}
-.tabelle tr.gruppe td{background:#161b27;border-bottom:1px solid var(--rand);font-weight:700;cursor:pointer;padding:12px}
-.tabelle tr.gruppe:hover td{background:#1b2232}
-.tabelle td.aktion{width:90px;text-align:right;white-space:nowrap}
+.p-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:18px}.p-kpis.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-kpi{background:var(--kbg);border:var(--kbord);box-shadow:var(--kfx);border-radius:var(--r);padding:18px 20px;min-width:0;border-top:3px solid var(--c)}
+.p-kpi .lab{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--leise);margin-bottom:6px}.p-kpi .wert{font-size:32px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}.p-kpi .wert.neg{color:var(--rot)}.p-kpi .sub{font-size:13px;color:var(--leise);margin-top:2px}
+.tabelle{width:100%;border-collapse:collapse;font-size:14px}.tabelle th{text-align:left;font-weight:600;font-size:12px;color:var(--leise);padding:8px 12px;border-bottom:1px solid var(--rand)}
+.tabelle td{padding:10px 12px;border-bottom:1px solid color-mix(in srgb,var(--rand) 60%,transparent);vertical-align:middle}.tabelle .re{text-align:right}.tabelle td.betr{font-weight:700;text-align:right;white-space:nowrap}
+.tabelle tr.gruppe td{background:color-mix(in srgb,var(--text) 5%,transparent);font-weight:700;cursor:pointer;padding:12px}.tabelle tr.gruppe:hover td{background:color-mix(in srgb,var(--text) 9%,transparent)}.tabelle td.aktion{width:90px;text-align:right;white-space:nowrap}
 .kpill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.icb{width:32px;height:32px;padding:0;border-radius:9px;background:var(--karte2);border:1px solid var(--rand);font-size:14px}
-.icb.rot{color:var(--rot);border-color:#5b2431}
-.icb:hover{border-color:var(--akzent)}
-.werkzeug{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
-.werkzeug input[type=search]{width:340px;max-width:100%}
-.chips.kc .chip{padding:7px 13px;font-size:13px}
-.werkzeug .seg{margin:0;width:260px}
-.werkzeug .monatskopf{margin:0;flex:none;gap:14px}
-.werkzeug .monatskopf span{flex:none;min-width:250px}
+.icb{width:32px;height:32px;padding:0;border-radius:9px;background:var(--karte2);border:1px solid var(--rand);font-size:14px}.icb.rot{color:var(--rot);border-color:#5b2431}.icb:hover{border-color:var(--akzent)}
+.werkzeug{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}.werkzeug input[type=search]{width:340px;max-width:100%}.chips.kc .chip{padding:7px 13px;font-size:13px}
+.werkzeug .seg{margin:0;width:260px}.werkzeug .monatskopf{margin:0;flex:none;gap:14px}.werkzeug .monatskopf span{flex:none;min-width:250px}
+.p-zwei{display:grid;grid-template-columns:1fr 160px;gap:12px}.p-neu .chips{gap:8px}
 
-@media (min-width:900px){
-  body{padding:0 0 0 244px}
-  header{position:sticky;top:0;padding:16px 32px;background:rgba(9,11,16,.92);border-bottom:1px solid var(--rand)}
-  header h1{display:none}
-  .ptitel{display:block;font-size:22px;font-weight:800;letter-spacing:-.2px}
-  #status{padding:7px 14px;font-size:13px;cursor:pointer}
-  main{max-width:1560px;margin:0;padding:22px 32px 44px}
-  nav{top:0;right:auto;width:244px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:24px 14px;
-    border-top:0;border-right:1px solid var(--rand);background:linear-gradient(180deg,#0d121b 0%,#090b10 100%);backdrop-filter:none}
-  .navlogo{display:block;font-size:23px;font-weight:800;padding:0 12px 20px}
-  .navlogo span{color:var(--akzent)}
-  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:14.5px;padding:11px 14px;border-radius:12px;cursor:pointer;transition:background .12s}
-  nav button svg{width:20px;height:20px}
-  nav button:hover{background:#151b28;color:var(--text)}
-  nav button.aktiv{background:var(--akzent2);color:var(--akzent);font-weight:700}
-  nav button.fab{order:-1;width:auto;height:auto;margin:0 0 16px;padding:13px;border-radius:14px;transform:none;justify-content:center;
-    color:#04140d;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(52,211,153,.3)}
-  nav button.fab:hover{color:#04140d;filter:brightness(1.07);background:linear-gradient(145deg,#4ade80,#10b981)}
-  .fabtext{display:inline}
-  .navhint{display:block;margin-top:auto;padding:14px 12px 0;font-size:12px;color:var(--leise);line-height:2.1;border-top:1px solid var(--rand)}
-  .karte{padding:20px;border-radius:20px;margin-bottom:18px}
-  button,.chip,.kk{cursor:pointer}
-  input,select{font-size:14.5px;padding:10px 12px}
-  input.betrag{font-size:28px;padding:12px}
-  .knopf{padding:12px;font-size:15px}
-  .knopf:hover{filter:brightness(1.08)}
-  .klein-knopf:hover,.chip:hover,.pfeil:hover{border-color:var(--akzent)}
-  .p-neu .chips{gap:8px}
-  .donut{margin:6px 0 14px}
-  .legende-p .zeile{padding:9px 0}
-  .egrid{columns:2;column-gap:20px;max-width:1160px}
-  .egrid .karte{break-inside:avoid}
-  .kgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .sheetbg{align-items:center}
-  .sheet{max-width:480px;border-radius:24px;border-bottom:1px solid var(--rand);padding:20px 22px 22px}
-  .griff{display:none}
-  #toast{bottom:28px;left:calc(50% + 122px)}
-}
+/* Stil-Feinheiten */
+body.stil-flach .karte,body.stil-flach .kk{border-radius:14px}body.stil-flach .wb i,body.stil-flach .tbahn i{border-radius:5px 5px 2px 2px}body.stil-flach .knopf{box-shadow:none}
+body.stil-kontur .knopf:not(.grau):not(.rot){background:transparent;color:var(--akzent);border:2px solid var(--akzent);box-shadow:none}
+body.stil-kontur nav button.fab{background:var(--bg);color:var(--akzent);border:2px solid var(--akzent);box-shadow:0 0 18px color-mix(in srgb,var(--akzent) 35%,transparent)}
+body.stil-kontur .hm,body.stil-kontur .chip,body.stil-kontur .klein-knopf,body.stil-kontur input,body.stil-kontur select,body.stil-kontur .tx,body.stil-kontur .tm{border-color:color-mix(in srgb,var(--akzent) 32%,var(--rand));background:transparent}
+body.stil-kontur .hero2 .num{color:var(--akzent)}body.stil-kontur .hero2 .num.neg{color:var(--rot)}body.stil-kontur .wb i,body.stil-kontur .tbahn i{border-radius:3px 3px 0 0}
+body.stil-weich input,body.stil-weich select{border-color:transparent;box-shadow:inset 3px 3px 8px rgba(0,0,0,.4),inset -3px -3px 7px rgba(255,255,255,.03)}
+body.stil-weich .chip,body.stil-weich .klein-knopf,body.stil-weich .tm,body.stil-weich .hm{box-shadow:3px 3px 8px rgba(0,0,0,.35),-2px -2px 6px rgba(255,255,255,.03);border-color:transparent}
+body.stil-weich .chip.an,body.stil-weich .tm.an{box-shadow:inset 2px 2px 6px rgba(0,0,0,.4)}body.stil-weich .tx{border-color:transparent;background:color-mix(in srgb,var(--text) 4%,transparent)}
+body.stil-weich nav{border-color:transparent}
 
-/* ---- Design 4: Glas, Glow, Bewegung ---- */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px 320px at 90% 8%,rgba(129,140,248,.13),transparent 70%),radial-gradient(460px 360px at 5% 55%,rgba(52,211,153,.10),transparent 70%)}
-#status{white-space:nowrap;flex:none}
-.karte{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%),var(--karte);backdrop-filter:blur(6px)}
-.karte.hero{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 40px color-mix(in srgb,var(--c,#34d399) 14%,transparent),0 8px 24px rgba(0,0,0,.3)}
-.gross:not(.neg){background:linear-gradient(180deg,#fff 35%,#9be8c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.ring{filter:drop-shadow(0 0 8px rgba(52,211,153,.35))}
-.knopf{box-shadow:0 6px 18px rgba(52,211,153,.25);transition:transform .12s,filter .12s}
-.knopf:active{transform:scale(.98)}
-.knopf.grau,.knopf.rot{box-shadow:none}
-.knopf:disabled{opacity:.4}
-.kk{transition:transform .15s,border-color .15s}
-.kk:active{transform:scale(.97)}
-.chip{transition:all .15s}
-.chips.quick{margin:10px 0 2px}
-.chips.quick .chip{padding:7px 14px;font-size:14px;color:var(--akzent);border-color:#1d5c47}
-.gefahr{border-color:#5b2431;background:linear-gradient(160deg,#2a1219,var(--karte) 70%)}
-.gefahr .knopf.rot{background:#4a1c27}
-.karte.hero .woche .saeule:not(.zu):not(.rot),.jahr .saeule{background:linear-gradient(180deg,color-mix(in srgb,var(--c,#34d399) 70%,#fff),var(--c,#2a8f6e))}
-.woche .saeule,.jahr .saeule,.kk-bar i,.fortschritt i{transform-origin:bottom left}
-main.neu>*{animation:hoch .55s cubic-bezier(.2,.9,.3,1) both}
-main.neu>*:nth-child(2){animation-delay:.07s}main.neu>*:nth-child(3){animation-delay:.14s}main.neu>*:nth-child(4){animation-delay:.21s}
-main.neu .woche .saeule,main.neu .jahr .saeule{animation:waechst .7s .2s cubic-bezier(.2,.9,.3,1) both}
-main.neu .kk-bar i,main.neu .fortschritt i{animation:breit .8s .2s cubic-bezier(.2,.9,.3,1) both}
-.sheetbg.auf{animation:blende .2s both}
-.sheetbg.auf .sheet{animation:rauf .3s cubic-bezier(.2,.9,.3,1) both}
-nav button.fab{animation:puls 3.2s ease-in-out infinite}
-@keyframes hoch{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes waechst{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes breit{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes blende{from{opacity:0}to{opacity:1}}
-@keyframes rauf{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-@keyframes puls{0%,100%{box-shadow:0 6px 20px rgba(52,211,153,.4)}50%{box-shadow:0 6px 30px rgba(52,211,153,.7)}}
-@media (max-width:899px){nav button{position:relative}nav button.aktiv:not(.fab)::before{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--akzent);box-shadow:0 0 12px var(--akzent)}}
+/* Bewegung (ohne Vibration) */
+main.neu>*{animation:hoch .5s cubic-bezier(.2,.9,.3,1) both}main.neu>*:nth-child(2){animation-delay:.06s}main.neu>*:nth-child(3){animation-delay:.12s}main.neu>*:nth-child(4){animation-delay:.18s}
+main.neu .wb i,main.neu .tbahn i{animation:waechst .7s .15s cubic-bezier(.2,.9,.3,1) both}main.neu .hbar i,main.neu .wbar i,main.neu .kk-bar i{animation:breit .8s .15s cubic-bezier(.2,.9,.3,1) both}
+@keyframes hoch{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes waechst{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes breit{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes blende{from{opacity:0}to{opacity:1}}@keyframes rauf{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* ---- ULTRA PREMIUM ---- */
-.ultra{font-style:normal;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 7px;margin-left:6px;border-radius:999px;vertical-align:3px;color:#1a1200;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 0 14px rgba(245,158,11,.45)}
-nav button.fab{background:linear-gradient(145deg,color-mix(in srgb,var(--akzent) 75%,#fff),var(--akzent))}
-.farben{display:flex;gap:12px;margin-top:10px}
-.farbe{width:42px;height:42px;border-radius:50%;border:2px solid var(--rand);background:var(--f)}
-.farbe.an{border-color:#fff;box-shadow:0 0 16px var(--f)}
-.einblick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rand);font-size:14px;line-height:1.45}
-.einblick span:first-child{font-size:18px}
-.herozeile .ring{width:78px;height:78px}
 
-/* ===== Neuer, ruhiger Look ===== */
-.s-drei{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
-.s-karte{background:var(--karte);border:1px solid var(--rand);border-radius:14px;padding:22px}
-.s-titel{font-size:14px;color:var(--leise)}
-.s-wert{font-size:38px;font-weight:700;letter-spacing:-.5px;margin:8px 0 4px}
-.s-wert.neg{color:var(--rot)}
-.s-sub{font-size:13px;color:var(--leise)}
-.s-bar{height:6px;border-radius:3px;background:var(--karte2);margin-top:16px;overflow:hidden}
-.s-bar i{display:block;height:100%;background:var(--akzent)}
-.s-zwei{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+/* Breite Ansicht = PC: Seitenleiste + Raster */
 @media (min-width:900px){
-  .navhint{display:none}
-  .karte{margin-bottom:0}
+  body{padding:0 0 0 276px}
+  header{padding:26px 40px 8px;background:none}header h1{display:none}.ptitel{display:block;font-size:30px;font-weight:800;letter-spacing:-.6px}#status{cursor:pointer;font-size:13px;padding:7px 14px}
+  main{max-width:1500px;margin:0;padding:10px 40px 40px}
+  nav{top:16px;left:16px;bottom:16px;right:auto;width:244px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:20px 12px;border-radius:calc(var(--r) + 4px);box-shadow:0 18px 44px rgba(0,0,0,.4)}
+  .navlogo{order:-2;display:block;font-size:20px;font-weight:800;padding:2px 12px 22px}.navlogo span{color:var(--akzent)}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:14.5px;padding:12px 14px;border-radius:14px;cursor:pointer;transition:background .12s}
+  nav button:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+  nav button.aktiv{background:color-mix(in srgb,var(--akzent) 20%,transparent);color:var(--text);font-weight:700}nav button.aktiv:not(.fab)::before{display:none}
+  nav button.fab{order:-1;width:auto;height:auto;margin:0 0 16px;padding:13px;border-radius:14px;transform:none;justify-content:center;font-weight:800;font-size:15px}.fabtext{display:inline}
+  nav button.fab:hover{color:var(--onakz);filter:brightness(1.08);background:var(--knopf)}body.stil-kontur nav button.fab:hover{background:var(--bg);color:var(--akzent)}
+  .navhint{display:block;margin-top:auto;padding:14px 12px 0;font-size:12px;color:var(--leise);line-height:2.1;border-top:1px solid var(--rand)}
+  button,.chip,.kk{cursor:pointer}.klein-knopf:hover,.chip:hover,.pfeil:hover{border-color:var(--akzent)}
+  input,select{font-size:14.5px;padding:10px 12px}input.betrag{font-size:28px;padding:12px}.knopf{padding:12px;font-size:15px}.knopf:hover{filter:brightness(1.08)}
+  .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:stretch}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  .bento>*>.hero2{justify-content:center}.hero2{display:flex;flex-direction:column;padding:28px}.hero2 .num{font-size:60px}.ring{width:150px;height:150px}.hmw{font-size:22px}.hm{padding:14px}
+  .wk,.tr{height:240px}.kgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.txgrid{columns:2;column-gap:18px}.txgrid .tx{break-inside:avoid}
+  .sheetbg{align-items:center}.sheet{max-width:480px;border-radius:24px;border-bottom:1px solid var(--rand);padding:20px 22px 22px}.griff{display:none}
+  .egrid{columns:2;column-gap:18px;max-width:1160px}.egrid .karte{margin-bottom:18px}#toast{bottom:28px;left:calc(50% + 138px)}body{padding-bottom:0}
 }
-@media (max-width:899px){.s-drei,.s-zwei{grid-template-columns:1fr}}
-
-.s-bar.w{margin-top:14px}.s-bar i.rot{background:var(--rot)}
-.s-zeilen{display:flex;justify-content:space-between;font-size:13px;color:var(--leise);margin-top:10px}.s-zeilen b{color:var(--text)}.s-zeilen b.neg{color:var(--rot)}.s-zeilen b.gut{color:var(--akzent)}
-@media (min-width:900px){
-  .stil-modern .s-karte{background:linear-gradient(160deg,var(--akzent2) 0%,var(--karte) 75%);border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-  .stil-modern .s-wert{font-size:44px;font-weight:800}
-  .stil-modern .karte{border-radius:22px}
-  .stil-modern .saeule{border-radius:10px;box-shadow:0 0 14px rgba(52,211,153,.25)}
-  .stil-clean .s-karte{background:transparent;border-radius:8px;padding:18px 20px}
-  .stil-clean .s-wert{font-size:30px;font-weight:600;letter-spacing:0}
-  .stil-clean .karte{background:transparent;border-radius:8px;padding:16px 18px}
-  .stil-clean .s-bar{height:3px}
-  .stil-clean .saeule{width:30%;margin:0 auto;border-radius:3px}
-}
-
-/* ===== Ultra Premium: Midnight Navy · Sapphire · Violett ===== */
-:root{--bg:#070b17;--karte:#0f1730;--karte2:#162043;--rand:#222d54;--text:#eef2ff;--leise:#8a96b8;--rot:#fb7185;--gelb:#fbbf24;--glas:rgba(18,26,52,.72)}
-html,body{background:radial-gradient(900px 520px at 88% -8%,rgba(139,92,246,.20),transparent),radial-gradient(800px 520px at -8% 6%,rgba(79,140,255,.18),transparent),var(--bg) fixed;background-attachment:fixed}
-.karte,.glass{background:var(--glas);backdrop-filter:blur(14px);border:1px solid var(--rand);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
-.karte.hero{background:var(--glas)}
-.glass{padding:20px;margin-bottom:14px}
-.hero2{display:flex;justify-content:space-between;align-items:center;gap:16px;border-radius:26px;padding:26px;color:#fff;margin-bottom:14px;background:linear-gradient(135deg,#1d4ed8 0%,#4338ca 52%,#7c3aed 100%);border:1px solid rgba(255,255,255,.16);box-shadow:0 22px 50px rgba(67,56,202,.35)}
-.hero2 .lbl{font-size:13px;opacity:.78}.hero2 .num{font-size:48px;font-weight:800;letter-spacing:-1.5px;margin:4px 0}.hero2 .num.neg{color:#fecdd3}
-.hero2 .hz{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;opacity:.9}
-.hero2 .hr .ring{width:118px;height:118px}
-.stat{background:var(--glas);border:1px solid var(--rand);border-radius:20px;padding:16px 18px;min-width:150px;flex:1}
-.stat .si{font-size:18px}.stat .st{font-size:13px;color:var(--leise);margin-top:6px}.stat .sw{font-size:28px;font-weight:750;letter-spacing:-.5px}.stat .sw.neg,.ss .neg{color:var(--rot)}.stat .ss{font-size:12.5px;color:var(--leise)}.ss .gut{color:var(--akzent)}
-.stat .s-bar{height:5px;border-radius:3px;background:var(--karte2);margin-top:12px;overflow:hidden}.stat .s-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--akzent),#8b5cf6)}.stat .s-bar i.rot{background:var(--rot)}
-.chiprow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:14px;padding-bottom:2px}.chiprow .stat{scroll-snap-align:start;flex:0 0 auto}
-.wk{position:relative;display:grid;gap:10px;align-items:end;padding-top:6px}.wk.gross{height:210px}.wk.klein2{height:130px}
-.wt{display:flex;flex-direction:column;align-items:center;height:100%}.wt small{font-size:12px;color:var(--leise);height:22px;line-height:22px}.wt.heute small{color:var(--text);font-weight:700}
-.wb{position:relative;flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}.wb i{display:block;width:62%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--akzent),#6d4aff)}.wb i.rot{background:linear-gradient(180deg,#fb7185,#be123c)}.wb i.zu{opacity:.3}
-.wb i{position:relative}.wb em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;white-space:nowrap;font-style:normal;font-size:11px;color:var(--leise)}
-.wp{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.25);pointer-events:none}
-.tx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;color:var(--text);background:rgba(255,255,255,.03);border:1px solid var(--rand);border-radius:16px}
-.tx:hover{border-color:var(--akzent);background:rgba(255,255,255,.05)}
-.tx .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 18%,transparent)}
-.tx .tt{flex:1;display:flex;flex-direction:column;min-width:0}.tx .tt b,.tx .tt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx small{color:var(--leise);font-size:12.5px}.tx .bt{font-variant-numeric:tabular-nums}
-.knopf,.pc nav button.fab,nav button.fab{background:linear-gradient(135deg,var(--akzent),#8b5cf6);color:#fff}
-.stil-clean .karte,.stil-clean .glass,.stil-clean .stat{backdrop-filter:none;background:var(--karte);box-shadow:none}
-.stil-clean .hero2{background:var(--karte2);box-shadow:none}
-body:not(.pc){padding-bottom:104px}
-@media (max-width:899px){.hero2{padding:20px}.hero2 .num{font-size:38px;white-space:nowrap}.hero2 .hr .ring{width:92px;height:92px}}
-body:not(.pc) nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:26px;background:rgba(12,18,40,.8);backdrop-filter:blur(20px);border:1px solid var(--rand);box-shadow:0 14px 34px rgba(0,0,0,.45)}
-body:not(.pc) header{background:transparent;backdrop-filter:none;border:0}
-@media (min-width:900px){
-  .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:stretch}.bento>*{margin:0}
-  .c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c8{grid-column:span 8}.stack{display:flex;flex-direction:column;gap:18px}.stack .stat{flex:1}
-  body.pc{padding-left:276px}
-  body.pc nav{top:16px;left:16px;bottom:16px;right:auto;width:244px;height:auto;border-radius:26px;padding:20px 12px;background:var(--glas);backdrop-filter:blur(18px);border:1px solid var(--rand);box-shadow:0 18px 44px rgba(0,0,0,.4)}
-  body.pc .navlogo{font-size:20px;font-weight:800;padding:2px 12px 22px;background:linear-gradient(90deg,#fff,#a5b4fc);-webkit-background-clip:text;color:transparent}
-  body.pc nav button{border-radius:14px;padding:12px 14px}
-  body.pc nav button.aktiv{background:linear-gradient(90deg,rgba(79,140,255,.28),rgba(139,92,246,.18));color:#fff;border:1px solid rgba(139,140,255,.35)}
-  body.pc header{background:transparent;backdrop-filter:none;border:0;padding:26px 40px 8px}.pc .ptitel{font-size:30px;font-weight:800;letter-spacing:-.6px}
-  body.pc main{padding:10px 40px 40px;max-width:1500px}
-  body.pc .hero2 .num{font-size:60px}body.pc .hero2 .hr .ring{width:160px;height:160px}
-}
+@media (max-width:899px){.p-kpis{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -416,7 +242,6 @@ var tab = 'uebersicht', editId = null, fixListe = [], rueck = null, ueberModus =
 var KATFARBE = { Essen: '#34d399', Tabak: '#a78bfa', 'Getränke': '#38bdf8', Kosmetik: '#fb923c', Geschenke: '#f472b6', Sonstiges: '#94a3b8', Kaugummi: '#fbbf24' };
 var KATIK = { Essen: '🍽️', Tabak: '🚬', 'Getränke': '🥤', Kosmetik: '🧴', Geschenke: '🎁', Sonstiges: '📦', Kaugummi: '🫧' };
 var KATINFO = { Essen: 'Alles, was essbar ist', Tabak: 'Tabak und Hülsen', 'Getränke': 'Alles, was ein Getränk ist', Kosmetik: 'Duschbad, Reiniger, Pflege und alles rund um Kosmetik', Geschenke: 'Geschenke für andere', Sonstiges: 'Alles andere' };
-function katFarbe(k) { return KATFARBE[k] || '#64748b'; }
 function kurzDatum(s) { var t = s.split('-'); return t[2] + '.' + t[1] + '.'; }
 var MONATSNAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 var sheetFrei = false, entwurf = { datum: '', kategorie: KAT[0], betrag: '', notiz: '' };
@@ -659,24 +484,264 @@ function monatInfo(key, h) {
 // ---- ENDE MONATSRECHNUNG -------------------------------------------------------------------
 
 // ---------------------------------------------------------------- Ansichten
+// ===== Neu: Farbwelten & Stile ==============================================================
+var THEMES = {   // [Name, Gruppe, Hintergrund, Karte, Karte2, Rand, Text, Leise, Akzent, Akzent dunkel, Akzent 2, Schrift auf Knöpfen]
+  saphir:     ['Saphir', 'lebhaft', '#070b17', '#0f1730', '#162043', '#222d54', '#eef2ff', '#8a96b8', '#4f8cff', '#14284f', '#8b5cf6', '#ffffff'],
+  smaragd:    ['Smaragd', 'lebhaft', '#06110e', '#0c1c18', '#132923', '#1e3b33', '#ecfdf5', '#86a89c', '#34d399', '#0f3d30', '#22d3ee', '#04140d'],
+  violett:    ['Violett', 'lebhaft', '#0c0816', '#161026', '#20183a', '#30275a', '#f3efff', '#9a90bd', '#a78bfa', '#2e2459', '#f472b6', '#120a24'],
+  rose:       ['Rosé', 'lebhaft', '#12080e', '#1e1019', '#2a1824', '#3d2433', '#fff0f6', '#b293a3', '#f472b6', '#4a1634', '#fb923c', '#2a0a18'],
+  salbei:     ['Salbei', 'gedämpft', '#0f1311', '#161c19', '#1e2622', '#2a352f', '#e7ece6', '#93a399', '#8fb996', '#24362b', '#d4b483', '#101510'],
+  daemmerung: ['Dämmerung', 'gedämpft', '#131017', '#1a1620', '#241e2c', '#322a3b', '#ece7f0', '#9d93a8', '#b79ac4', '#33293d', '#e0a99a', '#17101c'],
+  sand:       ['Sand', 'gedämpft', '#14110e', '#1c1814', '#26211b', '#352e26', '#efe9e0', '#a39a8d', '#d4a373', '#3a2d20', '#a3b18a', '#1c130a'],
+  nebel:      ['Nebel', 'gedämpft', '#0e1216', '#151b21', '#1d252d', '#2a343e', '#e6ebf0', '#92a0ad', '#7fa6c4', '#22313e', '#a8b5a2', '#0d141a']
+};
+var STILE = [['glas', 'Glas'], ['flach', 'Flach'], ['kontur', 'Kontur'], ['weich', 'Weich']];
+var KATMUTED = { Essen: '#8fb996', Tabak: '#b79ac4', 'Getränke': '#7fa6c4', Kosmetik: '#d4a373', Geschenke: '#d98fa6', Sonstiges: '#9aa5a0', Kaugummi: '#d9c38a' };
+var aktTheme = 'saphir', aktStil = 'glas', wochenSel = null, donutSel = null;
+var TAGNAMEN = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+function katFarbe(k) { var m = (THEMES[aktTheme] && THEMES[aktTheme][1] === 'gedämpft') ? KATMUTED : KATFARBE; return m[k] || '#64748b'; }
+function ladeTheme() {
+  var v = localStorage.getItem('budget4_theme');
+  if (!v) { v = { gruen: 'smaragd', blau: 'saphir', pink: 'rose', violett: 'violett', saphir: 'saphir' }[localStorage.getItem('budget3_farbe')] || 'saphir'; }
+  return THEMES[v] ? v : 'saphir';
+}
+function ladeStil() {
+  var v = localStorage.getItem('budget4_stil');
+  if (!v) { v = localStorage.getItem('budget2_stil') === 'clean' ? 'flach' : 'glas'; }
+  return ['glas', 'flach', 'kontur', 'weich'].indexOf(v) >= 0 ? v : 'glas';
+}
+function themeSetzen(n) {
+  aktTheme = THEMES[n] ? n : 'saphir';
+  var t = THEMES[aktTheme], r = document.documentElement.style, nm = ['--bg', '--karte', '--karte2', '--rand', '--text', '--leise', '--akzent', '--akzent2', '--akzent3', '--onakz'];
+  nm.forEach(function (v, i) { r.setProperty(v, t[i + 2]); });
+  r.setProperty('--rot', t[1] === 'gedämpft' ? '#d98a8a' : '#fb7185');
+  var m = document.querySelector('meta[name=theme-color]'); if (m) { m.setAttribute('content', t[2]); }
+}
+function stilSetzen(n) {
+  aktStil = ['glas', 'flach', 'kontur', 'weich'].indexOf(n) >= 0 ? n : 'glas';
+  STILE.forEach(function (s) { document.body.classList.remove('stil-' + s[0]); });
+  document.body.classList.add('stil-' + aktStil);
+}
+function designHtml() {
+  function gruppe(g) {
+    return Object.keys(THEMES).filter(function (k) { return THEMES[k][1] === g; }).map(function (k) {
+      var t = THEMES[k];
+      return '<button type="button" class="tm' + (k === aktTheme ? ' an' : '') + '" data-a="theme" data-i="' + k + '"><span class="tmf" style="background:linear-gradient(135deg,' + t[4] + ' 0 33%,' + t[8] + ' 33% 66%,' + t[10] + ' 66%)"></span><span>' + t[0] + '</span></button>';
+    }).join('');
+  }
+  return '<div class="karte">' + tk('🎨', 'Design', 'Premium') +
+    '<div class="klein">Farbwelt – ändert Hintergrund, Karten, Knöpfe und Akzente.</div>' +
+    '<div class="klein" style="margin:12px 0 2px"><b>Lebhaft</b></div><div class="tmgrid">' + gruppe('lebhaft') + '</div>' +
+    '<div class="klein" style="margin:12px 0 2px"><b>Gedämpft</b> · ruhige Farben, zwei bis drei pro Farbwelt</div><div class="tmgrid">' + gruppe('gedämpft') + '</div>' +
+    '<div class="klein" style="margin:16px 0 4px"><b>Stil</b></div><div class="chips">' +
+    STILE.map(function (s) { return '<button type="button" class="chip' + (s[0] === aktStil ? ' an' : '') + '" data-a="stil" data-i="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="klein" style="margin-top:8px">Glas: durchscheinend · Flach: ruhig und schlicht · Kontur: nur Linien · Weich: gewölbt wie Knetmasse. Gilt pro Gerät.</div></div>';
+}
+
+// ===== Diagramme ===========================================================================
+function kurzEuro(x) { return euro(x).replace(',00', ''); }
 function donutSvg(teile, gesamt, groesse) {
-  var g = groesse || 190, r = 15.9155, off = 25, h = '<svg viewBox="0 0 42 42" width="' + g + '" height="' + g + '" role="img"><circle cx="21" cy="21" r="' + r + '" fill="none" stroke="#1b2030" stroke-width="5.5"></circle>';
+  var g = groesse || 190, r = 15.9155, off = 25, sel = null, h;
+  teile.forEach(function (p) { if (p[0] === donutSel) { sel = p; } });
+  h = '<svg class="dsv" viewBox="0 0 42 42" width="' + g + '" height="' + g + '" role="img"><circle cx="21" cy="21" r="' + r + '" fill="none" style="stroke:var(--karte2)" stroke-width="5.5"></circle>';
   teile.forEach(function (p) {
-    var pct = p[1] / gesamt * 100;
-    h += '<circle cx="21" cy="21" r="' + r + '" fill="none" stroke="' + katFarbe(p[0]) + '" stroke-width="5.5" stroke-dasharray="' + pct.toFixed(3) + ' ' + (100 - pct).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>';
+    var pct = p[1] / gesamt * 100, an = sel && sel[0] === p[0];
+    h += '<circle class="dseg' + (sel && !an ? ' dim' : '') + '" data-a="dsel" data-i="' + esc(p[0]) + '" cx="21" cy="21" r="' + r + '" fill="none" stroke="' + katFarbe(p[0]) + '" stroke-width="' + (an ? 7 : 5.5) + '" stroke-dasharray="' + pct.toFixed(3) + ' ' + (100 - pct).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>';
     off -= pct;
   });
-  h += '<text x="21" y="22.6" text-anchor="middle" fill="#e8ecf4" font-size="4.2" font-weight="700" font-family="system-ui,sans-serif">' + euro(gesamt).replace(' €', '') + ' €</text></svg>';
+  var m = sel ? [esc(sel[0]), euro(sel[1]), Math.round(sel[1] / gesamt * 100) + ' %'] : ['gesamt', euro(gesamt), ''];
+  return h + '<text class="dt1" x="21" y="19.4" text-anchor="middle" font-size="2.9">' + m[0] + '</text><text class="dt2" x="21" y="24.2" text-anchor="middle" font-size="4" font-weight="700">' + m[1] + '</text>' +
+    (m[2] ? '<text class="dt1" x="21" y="28" text-anchor="middle" font-size="2.9">' + m[2] + '</text>' : '') + '</svg>';
+}
+function ringSvg(anteil, farbe) {
+  var r = 15.9155, p = Math.max(0, Math.min(1, anteil)) * 100;
+  return '<svg class="ring" viewBox="0 0 42 42"><circle class="rtr" cx="21" cy="21" r="' + r + '" fill="none" stroke-width="4"></circle>' +
+    '<circle cx="21" cy="21" r="' + r + '" fill="none" style="stroke:' + farbe + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + p.toFixed(2) + ' ' + (100 - p).toFixed(2) + '" stroke-dashoffset="25"></circle>' +
+    '<text x="21" y="22.5" text-anchor="middle" font-size="7.5" font-weight="800">' + Math.round(p) + '%</text><text class="rt2" x="21" y="28" text-anchor="middle" font-size="3.4">übrig</text></svg>';
+}
+function selWoche(h0) {
+  if (!wochenSel) { return null; }
+  if (wochenSel === 'woche') { return 'woche'; }
+  var mo = wochenStart(h0), so = isoD(parseD(mo) + 6 * 86400000);
+  return (wochenSel >= mo && wochenSel <= so) ? wochenSel : null;
+}
+function wochenDetail(h0) {
+  var s = selWoche(h0);
+  if (!s) { return ''; }
+  var mo = wochenStart(h0), so = isoD(parseD(mo) + 6 * 86400000), von, bis, titel;
+  if (s === 'woche') { von = mo; bis = so; titel = 'Ganze Woche · ' + kurzDatum(mo) + ' – ' + kurzDatum(so); }
+  else { von = bis = s; titel = TAGNAMEN[new Date(parseD(s)).getUTCDay()] + ', ' + kurzDatum(s) + (s === h0 ? ' (heute)' : ''); }
+  var l = neuesteZuerst(daten.ausgaben.filter(function (a) { return a.datum >= von && a.datum <= bis; })), sum = 0, frei = 0;
+  l.forEach(function (a) { sum += Number(a.betrag) || 0; if (a.frei) { frei += Number(a.betrag) || 0; } });
+  return '<div class="wdetail"><div class="abschnitt"><b>' + titel + '</b><span class="pill">' + euro(sum) + ' · ' + l.length + (l.length === 1 ? ' Eintrag' : ' Einträge') + '</span></div>' +
+    (frei > 0 ? '<div class="klein" style="margin:-4px 0 10px">davon einmalig (zählt nicht im Wochenbudget): ' + euro(frei) + '</div>' : '') +
+    (l.length ? l.map(txHtml).join('') : '<div class="klein">An diesem Tag gibt es keine Ausgaben.</div>') + '</div>';
+}
+function wochenKarte(r, h0) {
+  var tage = wochenTage(h0), maxi = Math.max(r.planTag * 1.5, 1), s = selWoche(h0);
+  tage.forEach(function (t) { if (t.aus > maxi) { maxi = t.aus; } });
+  var anteil = r.planWoche > 0 ? Math.min(100, r.woAus / r.planWoche * 100) : 100;
+  var h = '<div class="karte"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Plan ' + euro(r.planTag) + ' / Tag</span></div>' +
+    '<div class="wpro"><div class="wprot"><span>ausgegeben <b>' + euro(r.woAus) + '</b></span><span>frei <b class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</b> von ' + euro(r.planWoche) + '</span></div>' +
+    '<div class="wbar"><i class="' + (r.woRest < 0 ? 'rot' : '') + '" style="width:' + anteil.toFixed(0) + '%"></i></div></div>' +
+    '<div class="wk" style="grid-template-columns:repeat(' + tage.length + ',1fr)">';
+  tage.forEach(function (t) {
+    var pct = t.aus ? Math.max(5, Math.round(t.aus / maxi * 84)) : 3, rot = t.aus > r.planTag + 0.005;
+    h += '<button type="button" class="wt' + (t.heute ? ' heute' : '') + (s === t.d ? ' sel' : '') + '" data-a="wtag" data-i="' + t.d + '"><div class="wb"><i class="' + (rot ? 'rot' : '') + (t.zukunft && !t.aus ? ' zu' : '') + '" style="height:' + pct + '%">' +
+      (t.aus ? '<em>' + kurzEuro(t.aus) + '</em>' : '') + '</i></div><small>' + t.n + '</small></button>';
+  });
+  h += '<div class="wp" style="bottom:calc(22px + (100% - 22px) * ' + Math.min(1, Math.max(0, r.planTag) / maxi).toFixed(3) + ')"></div></div>' +
+    '<div class="wtools"><button type="button" class="chip' + (s === 'woche' ? ' an' : '') + '" data-a="wtag" data-i="woche">🧾 Ganze Woche anzeigen</button>' + (s ? '' : '<span class="klein">oder auf einen Tag tippen</span>') + '</div>' + wochenDetail(h0) + '</div>';
+  return h;
+}
+function miniHtml(ik, t, w, sub, neg) { return '<div class="hm"><span class="hmt">' + ik + ' ' + t + '</span><b class="hmw' + (neg ? ' neg' : '') + '">' + w + '</b><span class="hms">' + sub + '</span></div>'; }
+function heroHtml(r) {
+  var frac = r.verfuegbar > 0 ? r.rest / r.verfuegbar : 0, ring = r.rest < 0 || frac < .1 ? 'var(--rot)' : (frac < .25 ? '#fbbf24' : 'var(--htext)');
+  var verbr = r.verfuegbar > 0 ? Math.min(100, Math.max(0, r.aus / r.verfuegbar * 100)) : 100;
+  return '<div class="hero2"><div class="hkopf"><div><div class="lbl">Noch übrig diesen Monat</div><div class="num' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div>' +
+    '<div class="lbl">von ' + euro(r.verfuegbar) + ' · noch ' + r.kalTage + ' Tage</div></div>' + ringSvg(frac, ring) + '</div>' +
+    '<div class="hbar"><i class="' + (r.rest < 0 ? 'rot' : '') + '" style="width:' + verbr.toFixed(0) + '%"></i></div>' +
+    '<div class="hdat"><span>Ausgegeben <b>' + euro(r.aus) + '</b></span><span>' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div>' +
+    '<div class="hmini">' + miniHtml('☀️', 'Heute frei', euro(r.heuteRest), 'von ' + euro(r.planTag), r.heuteRest < 0) +
+    miniHtml('🗓️', 'Woche frei', euro(r.woRest), 'von ' + euro(r.planWoche), r.woRest < 0) +
+    miniHtml('💸', 'Heute aus', euro(r.heuteAus), 'Monat ' + euro(r.aus), false) + '</div></div>';
+}
+function einblickHtml(r) {
+  var vergangen = Math.max(7, r.tageGes - r.tageUeb + (r.heuteSo ? 0 : 1)), schnitt = r.ausPlan / vergangen, prog = (r.aus - r.ausPlan) + schnitt * r.tageGes, sum = katSummen(r.anfang, r.ende), top = null;
+  Object.keys(sum).forEach(function (k) { if (!top || sum[k] > sum[top]) { top = k; } });
+  var zeilen = '';
+  function z(ik, t) { zeilen += '<div class="einblick"><span>' + ik + '</span><span>' + t + '</span></div>'; }
+  if (r.aus > 0) {
+    var d = r.verfuegbar - prog;
+    z(d < 0 ? '⚠️' : '✅', d < 0 ? 'Im jetzigen Tempo fehlen dir bis Monatsende etwa <b class="neg">' + euro(-d) + '</b>.' : 'Im jetzigen Tempo bleiben dir am Monatsende etwa <b class="gut">' + euro(d) + '</b> übrig.');
+    if (top) { z(katIk(top), '<b>' + esc(top) + '</b> ist dein größter Posten: ' + euro(sum[top]) + ' (' + Math.round(sum[top] / r.aus * 100) + ' %).'); }
+  } else { z('🌱', 'Noch keine Ausgaben in diesem Monat – alles auf Anfang.'); }
+  return '<div class="karte">' + tk('✨', 'Einblicke', 'Ultra') + zeilen + '</div>';
+}
+function viewUebersicht() {
+  if (PC) { return pcUebersicht(); }
+  var r = rechne(), h0 = heute(), l = neuesteZuerst(daten.ausgaben).slice(0, 5);
+  var h = heroHtml(r) + wochenKarte(r, h0) + einblickHtml(r) +
+    '<div class="abschnitt" style="margin:18px 4px 10px"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ›</button></div>' + (l.length ? l.map(txHtml).join('') : '<div class="karte klein">Noch keine Ausgaben. Mit + trägst du die erste ein.</div>');
+  if (!server && /github\.io$/.test(location.hostname)) { h += '<div class="karte klein warte">Noch keine Server-Adresse eingetragen – die Einträge bleiben vorerst nur auf diesem Handy. Unter „Mehr“ die Adresse deines PCs eintragen.</div>'; }
+  if (queue.length) { h += '<div class="klein warte" style="text-align:center">' + queue.length + ' Eintrag/Einträge werden gesendet, sobald der PC erreichbar ist.</div>'; }
+  return h;
+}
+function pcUebersicht() {
+  var r = rechne(), h0 = heute(), l = neuesteZuerst(daten.ausgaben).slice(0, 8);
+  var h = '<div class="bento"><div class="c8">' + heroHtml(r) + '</div>' +
+    '<div class="c4"><div class="karte p-neu"><div class="abschnitt"><b>Neue Ausgabe</b></div><input class="betrag" id="pb" inputmode="decimal" autocomplete="off" placeholder="0,00 €">' +
+    '<label>Kategorie</label><div class="chips" id="pchips">' + chipsHtml(entwurf.kategorie, 'pckat') + '</div>' +
+    '<div class="p-zwei"><div><label>Notiz</label><input id="pn" autocomplete="off" placeholder="optional"></div><div><label>Datum</label><input type="date" id="pd" value="' + h0 + '"></div></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pf" style="width:auto"> Zählt nicht im Wochenbudget</label><button class="knopf" type="button" data-a="pcsave">Speichern</button></div></div>' +
+    '<div class="c8">' + wochenKarte(r, h0) + '</div><div class="c4">' + einblickHtml(r) + '</div>' +
+    '<div class="c12"><div class="karte"><div class="abschnitt"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ansehen ›</button></div><div class="txgrid">' +
+    (l.length ? l.map(txHtml).join('') : '<div class="klein">Noch keine Ausgaben.</div>') + '</div></div></div></div>';
+  if (queue.length) { h += '<div class="klein warte" style="text-align:center;margin-top:14px">' + queue.length + ' Änderung(en) werden gesendet, sobald der Server erreichbar ist.</div>'; }
   return h;
 }
 
-function ringSvg(anteil, farbe) {
-  var r = 15.9155, p = Math.max(0, Math.min(1, anteil)) * 100;
-  return '<svg class="ring" viewBox="0 0 42 42"><circle cx="21" cy="21" r="' + r + '" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"></circle>' +
-    '<circle cx="21" cy="21" r="' + r + '" fill="none" stroke="' + farbe + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + p.toFixed(2) + ' ' + (100 - p).toFixed(2) + '" stroke-dashoffset="25"></circle>' +
-    '<text x="21" y="22.5" text-anchor="middle" fill="#e8ecf4" font-size="7.5" font-weight="800" font-family="system-ui,sans-serif">' + Math.round(p) + '%</text>' +
-    '<text x="21" y="28" text-anchor="middle" fill="#8b95ab" font-size="3.4" font-family="system-ui,sans-serif">übrig</text></svg>';
+// ---- Überblick: Zusammenfassung, Verteilung, Monatsverlauf, Tagesverlauf ----------------------------------
+function ueberHero(o) {
+  var minis = '', bar = '', pill = '', lbl = 'Ausgegeben · ' + esc(o.titel), h0 = heute();
+  if (o.modus === 'monat') {
+    var m = o.m, neg = m.uebrig !== null && m.uebrig < 0, ende = o.bis < h0 ? o.bis : h0, tage = ende < o.von ? 1 : diffTage(o.von, ende) + 1;
+    var pct = m.verfuegbar > 0 ? m.gesamt / m.verfuegbar * 100 : 0, vm = o.zurueck ? monatInfo(o.zurueck).gesamt : 0;
+    if (m.verfuegbar !== null) { bar = '<div class="hbar"><i class="' + (neg ? 'rot' : '') + '" style="width:' + Math.min(100, pct).toFixed(0) + '%"></i></div><div class="hdat"><span>' + Math.round(pct) + ' % vom Budget</span><span>' + esc(o.unter) + ' · ' + o.badge + '</span></div>'; }
+    if (vm > 0) {
+      if (o.badge === 'laufender Monat') { pill = 'Vormonat insgesamt ' + euro(vm); }
+      else { var dl = Math.round((m.gesamt - vm) / vm * 100); pill = (dl > 0 ? '▲ ' : (dl < 0 ? '▼ ' : '')) + Math.abs(dl) + ' % ' + (dl > 0 ? 'mehr' : 'weniger') + ' als im Monat davor'; }
+    }
+    minis = miniHtml('🧾', 'Verfügbar', m.verfuegbar === null ? '–' : euro(m.verfuegbar), 'Budget − Fixkosten', false) +
+      miniHtml(neg ? '⚠️' : '✅', neg ? 'Zu viel' : 'Übrig', m.uebrig === null ? '–' : euro(Math.abs(m.uebrig)), neg ? 'über dem Budget' : 'noch im Budget', neg) +
+      miniHtml('📆', 'Ø pro Tag', euro(m.gesamt / tage), tage + (tage === 1 ? ' Tag' : ' Tage'), false);
+  } else {
+    var verg = o.titel === h0.slice(0, 4) ? +h0.slice(5, 7) : 12, mx = -1, mn = -1, i;
+    for (i = 0; i < verg; i++) { if (o.monate[i] > 0 && (mx < 0 || o.monate[i] > o.monate[mx])) { mx = i; } if (o.monate[i] > 0 && (mn < 0 || o.monate[i] < o.monate[mn])) { mn = i; } }
+    bar = '<div class="hdat" style="margin-top:14px"><span>' + esc(o.unter) + '</span><span>' + o.badge + '</span></div>';
+    minis = miniHtml('📅', 'Ø pro Monat', euro(o.schnitt), 'bisher', false) + miniHtml('📈', 'Teuerster', mx >= 0 ? MONATSNAMEN[mx].slice(0, 3) : '–', mx >= 0 ? euro(o.monate[mx]) : '&nbsp;', false) + miniHtml('📉', 'Günstigster', mn >= 0 ? MONATSNAMEN[mn].slice(0, 3) : '–', mn >= 0 ? euro(o.monate[mn]) : '&nbsp;', false);
+  }
+  return '<div class="hero2"><div class="lbl">' + lbl + '</div><div class="num">' + euro(o.gesamt) + '</div>' + (pill ? '<span class="hpill">' + pill + '</span>' : '') + bar + '<div class="hmini">' + minis + '</div></div>';
 }
+function verteilungKarte(o, arr) {
+  if (!arr.length) { return '<div class="karte"><div class="abschnitt"><b>Verteilung</b></div><div class="klein">Keine Ausgaben in diesem Zeitraum.</div></div>'; }
+  if (donutSel && !arr.some(function (p) { return p[0] === donutSel; })) { donutSel = null; }
+  var h = '<div class="karte"><div class="abschnitt"><b>Verteilung</b><span class="klein">antippen = hervorheben</span></div><div class="donut">' + donutSvg(arr, o.gesamt, PC ? 220 : 210) + '</div>';
+  arr.forEach(function (p) {
+    h += '<button type="button" class="lg' + (p[0] === donutSel ? ' an' : '') + '" data-a="dsel" data-i="' + esc(p[0]) + '"><span class="punkt" style="background:' + katFarbe(p[0]) + '"></span><span class="lgn">' + katIk(p[0]) + ' ' + esc(p[0]) + '</span><span class="lgp">' + Math.round(o.gesamt ? p[1] / o.gesamt * 100 : 0) + ' %</span><b>' + euro(p[1]) + '</b></button>';
+  });
+  return h + (donutSel ? '<button class="knopf grau" type="button" data-a="katauf" data-i="' + esc(donutSel) + '">' + katIk(donutSel) + ' ' + esc(donutSel) + ' – alle Einträge ›</button>' : '') + '</div>';
+}
+function trendKarte(o) {
+  var items = [], h0 = heute(), titel, sub, leg, i;
+  if (o.modus === 'monat') {
+    periodenKeys(h0).slice(0, PC ? 12 : 6).reverse().forEach(function (k) {
+      var mi = monatInfo(k, h0);
+      items.push({ key: k, label: MONATSNAMEN[+k.split('-')[1] - 1].slice(0, 3), wert: mi.gesamt, bud: mi.verfuegbar, an: k === rueck, klick: true });
+    });
+    titel = 'Verlauf der Monate'; sub = 'Balken antippen = Monat öffnen'; leg = 'Budget';
+  } else {
+    var nm = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    for (i = 0; i < 12; i++) { items.push({ key: '', label: nm[i], wert: o.monate[i], bud: o.schnitt, an: false, klick: false }); }
+    titel = 'Monate ' + o.titel; sub = 'gestrichelt = Durchschnitt'; leg = 'Ø';
+  }
+  var mx = 1; items.forEach(function (it) { mx = Math.max(mx, it.wert, it.bud || 0); }); mx *= 1.12;
+  var h = '<div class="karte"><div class="abschnitt"><b>' + titel + '</b><span class="klein">' + sub + '</span></div><div class="tr" style="grid-template-columns:repeat(' + items.length + ',1fr)">';
+  items.forEach(function (it) {
+    var pct = it.wert ? Math.max(3, it.wert / mx * 100) : 0, over = o.modus === 'monat' && it.bud !== null && it.bud > 0 && it.wert > it.bud + 0.005;
+    var tag = it.klick ? 'button type="button" data-a="zeitgo" data-i="' + it.key + '"' : 'div';
+    h += '<' + tag + ' class="tb' + (it.an ? ' an' : '') + '"><div class="tbahn">' + (it.wert ? '<span class="tw" style="bottom:calc(' + pct.toFixed(1) + '% + 4px)">' + kurzEuro(it.wert) + '</span>' : '') +
+      '<i class="' + (over ? 'rot' : '') + '" style="height:' + (it.wert ? pct.toFixed(1) : 1) + '%"></i>' + (it.bud !== null && it.bud > 0 ? '<u class="tbud" style="bottom:' + (it.bud / mx * 100).toFixed(1) + '%"></u>' : '') +
+      '</div><small>' + it.label + '</small></' + (it.klick ? 'button' : 'div') + '>';
+  });
+  return h + '</div><div class="tleg"><span><i></i> Ausgaben</span>' + (o.modus === 'monat' ? '<span><i class="lr"></i> über Budget</span>' : '') + '<span><u></u> ' + leg + '</span></div></div>';
+}
+function tagesKarte(o) {
+  if (o.modus !== 'monat') { return ''; }
+  var h0 = heute(), von = o.von, bis = o.bis, ende = bis < h0 ? bis : h0;
+  if (ende < von) { return ''; }
+  var n = diffTage(von, bis) + 1, na = diffTage(von, ende) + 1, tage = {}, any = false;
+  daten.ausgaben.forEach(function (a) { if (a.datum >= von && a.datum <= bis) { tage[a.datum] = (tage[a.datum] || 0) + (Number(a.betrag) || 0); any = true; } });
+  if (!any) { return ''; }
+  var verf = o.m.verfuegbar, pt = (verf !== null && verf > 0) ? verf / Math.max(1, werktage(von, bis)) : 0, cum = [], plan = [], c = 0, pc = 0, i, d;
+  for (i = 0; i < n; i++) { d = isoD(parseD(von) + i * 86400000); pc += istSo(d) ? 0 : pt; plan.push(pc); if (i < na) { c += tage[d] || 0; cum.push(c); } }
+  var W = 320, H = 150, L = 6, R = 6, T = 18, B = 22, ymax = Math.max(verf > 0 ? verf : 0, c, 1) * 1.08;
+  function X(k) { return L + (n > 1 ? k / (n - 1) : 0) * (W - L - R); }
+  function Y(v) { return T + (1 - v / ymax) * (H - T - B); }
+  function pts(a) { return a.map(function (v, k) { return X(k).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' '); }
+  var diff = pt ? plan[na - 1] - c : null, rot = diff !== null && diff < 0, farbe = rot ? 'var(--rot)' : 'var(--akzent)';
+  var s = '<svg class="tv" viewBox="0 0 ' + W + ' ' + H + '"><defs><linearGradient id="tvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.38"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
+  if (verf > 0) { s += '<line class="tvb" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(verf).toFixed(1) + '" y2="' + Y(verf).toFixed(1) + '"/><text x="' + (W - R) + '" y="' + (Y(verf) - 4).toFixed(1) + '" text-anchor="end">Budget ' + kurzEuro(verf) + '</text>'; }
+  if (pt) { s += '<polyline class="tvp" points="' + pts(plan) + '"/>'; }
+  s += '<path d="M' + X(0).toFixed(1) + ',' + Y(0).toFixed(1) + ' L' + pts(cum) + ' L' + X(na - 1).toFixed(1) + ',' + Y(0).toFixed(1) + ' Z" style="fill:url(#tvg)"/>' +
+    '<polyline class="tva' + (rot ? ' rot' : '') + '" points="' + pts(cum) + '"/><circle class="tvd' + (rot ? ' rot' : '') + '" cx="' + X(na - 1).toFixed(1) + '" cy="' + Y(c).toFixed(1) + '" r="3.4"/>' +
+    '<text x="' + L + '" y="' + (H - 6) + '">' + kurzDatum(von) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + kurzDatum(bis) + '</text></svg>';
+  return '<div class="karte"><div class="abschnitt"><b>Tagesverlauf</b><span class="klein">summiert · gestrichelt = Plan</span></div>' + s +
+    (diff !== null ? '<div class="klein" style="margin-top:8px">Du liegst <b class="' + (rot ? 'neg' : 'gut') + '">' + euro(Math.abs(diff)) + '</b> ' + (rot ? 'über' : 'unter') + ' dem Plan' + (bis < h0 ? ' (Monatsende).' : ' (Stand heute).') + '</div>' : '') + '</div>';
+}
+function topKarte(o) {
+  var l = daten.ausgaben.filter(function (a) { return a.datum >= o.von && a.datum <= o.bis; }).sort(function (x, y) { return y.betrag - x.betrag; }).slice(0, 3);
+  if (!l.length) { return ''; }
+  return '<div class="karte"><div class="abschnitt"><b>Größte Ausgaben</b><span class="pill">Top ' + l.length + '</span></div>' + l.map(txHtml).join('') + '</div>';
+}
+function viewUeberblick() {
+  var o = ueberInfo();
+  var h = '<div class="seg"><button type="button" class="' + (ueberModus === 'monat' ? 'an' : '') + '" data-a="modus" data-i="monat">Monat</button><button type="button" class="' + (ueberModus === 'jahr' ? 'an' : '') + '" data-a="modus" data-i="jahr">Jahr</button></div>' +
+    '<div class="monatskopf"><button class="pfeil" type="button" data-a="zeitgo" data-i="' + esc(o.zurueck) + '"' + (o.zurueck ? '' : ' disabled') + '>◀</button>' +
+    '<span><b>' + esc(o.titel) + '</b><br><span class="klein">' + esc(o.unter) + ' · ' + o.badge + '</span></span>' +
+    '<button class="pfeil" type="button" data-a="zeitgo" data-i="' + esc(o.vor) + '"' + (o.vor ? '' : ' disabled') + '>▶</button></div>';
+  if (PC) { h = '<div class="werkzeug">' + h + '</div>'; }
+  if (katOffen) { return h + (PC ? pcKatDetail(o) : viewKatDetail(o)); }
+  var arr = sortiert(o).filter(function (p) { return p[1] > 0; }), tag = tagesKarte(o), top = topKarte(o);
+  return h + '<div class="bento"><div class="c8">' + ueberHero(o) + '</div><div class="c4">' + verteilungKarte(o, arr) + '</div>' +
+    '<div class="' + (tag ? 'c8' : 'c12') + '">' + trendKarte(o) + '</div>' + (tag ? '<div class="c4">' + tag + '</div>' : '') +
+    '<div class="c12"><div class="abschnitt" style="margin:6px 4px 0"><b>Wo geht das Geld hin?</b><span class="klein">größte zuerst · antippen = Details</span></div></div><div class="c12">' + katKacheln(o) + '</div>' +
+    (top ? '<div class="c12">' + top + '</div>' : '') + '</div>';
+}
+
+function tick() { /* bewusst keine Vibration */ }
+
+
 
 // ---- Überblick (Monat / Jahr) ----------------------------------------------------------------
 function jahrKeys(h) {
@@ -759,50 +824,9 @@ function viewKatDetail(o) {
   });
   return h + '</div>';
 }
-function viewUeberblick() {
-  var o = ueberInfo();
-  var h = '<div class="seg"><button type="button" class="' + (ueberModus === 'monat' ? 'an' : '') + '" data-a="modus" data-i="monat">Monat</button><button type="button" class="' + (ueberModus === 'jahr' ? 'an' : '') + '" data-a="modus" data-i="jahr">Jahr</button></div>' +
-    '<div class="monatskopf"><button class="pfeil" type="button" data-a="zeitgo" data-i="' + esc(o.zurueck) + '"' + (o.zurueck ? '' : ' disabled') + '>◀</button>' +
-    '<span><b>' + esc(o.titel) + '</b><br><span class="klein">' + esc(o.unter) + ' · ' + o.badge + '</span></span>' +
-    '<button class="pfeil" type="button" data-a="zeitgo" data-i="' + esc(o.vor) + '"' + (o.vor ? '' : ' disabled') + '>▶</button></div>';
-  if (PC) { return '<div class="werkzeug">' + h + '</div>' + (katOffen ? pcKatDetail(o) : pcUeberblick(o)); }
-  if (katOffen) { return h + viewKatDetail(o); }
-  var arr = sortiert(o).filter(function (p) { return p[1] > 0; });
-  h += '<div class="uzwei"><div><div class="karte hero" style="--c:#34d399"><div class="tk"><span class="tk-ik">📊</span><b>' + (ueberModus === 'monat' ? 'Monatsüberblick' : 'Jahresüberblick') + '</b></div>';
-  if (ueberModus === 'monat') {
-    var m = o.m, neg = m.uebrig !== null && m.uebrig < 0;
-    h += '<div class="kacheln"><div class="kachel"><span class="klein">Ausgegeben</span><b>' + euro(m.gesamt) + '</b></div>' +
-      '<div class="kachel"><span class="klein">Verfügbar</span><b>' + (m.verfuegbar === null ? '–' : euro(m.verfuegbar)) + '</b></div>' +
-      '<div class="kachel"><span class="klein">' + (neg ? 'Zu viel' : 'Übrig') + '</span><b class="' + (neg ? 'neg' : '') + '">' + (m.uebrig === null ? '–' : euro(Math.abs(m.uebrig))) + '</b></div></div>';
-  } else {
-    var mx = Math.max.apply(null, o.monate.concat([1])), kurz = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-    h += '<div class="kacheln" style="grid-template-columns:1fr 1fr"><div class="kachel"><span class="klein">Ausgegeben</span><b>' + euro(o.gesamt) + '</b></div><div class="kachel"><span class="klein">Ø pro Monat</span><b>' + euro(o.schnitt) + '</b></div></div>' +
-      '<div class="jahr">' + o.monate.map(function (s, i) {
-        return '<div class="tag"><div class="sb"><div class="saeule" style="height:' + (s ? Math.max(4, Math.round(s / mx * 100)) : 3) + '%"></div></div><small>' + kurz[i] + '</small></div>';
-      }).join('') + '</div>';
-  }
-  if (arr.length) { h += '<div class="donut">' + donutSvg(arr, o.gesamt) + '</div>'; }
-  else { h += '<div class="klein" style="margin:8px 0 2px">Keine Ausgaben in diesem Zeitraum.</div>'; }
-  h += '</div></div><div><div class="abschnitt" style="margin-top:4px"><b>Wo geht das Geld hin?</b><span class="klein">größte zuerst</span></div>' + katKacheln(o) + '</div></div>';
-  return h;
-}
 
 // ---- Übersicht: nur die drei Kacheln ---------------------------------------------------------
 function tk(ik, titel, pill) { return '<div class="tk"><span class="tk-ik">' + ik + '</span><b>' + titel + '</b>' + (pill ? '<span class="pill">' + pill + '</span>' : '') + '</div>'; }
-function viewUebersicht() {
-  if (PC) { return pcUebersicht(); }
-  var r = rechne(), h0 = heute(), l = neuesteZuerst(daten.ausgaben).slice(0, 5);
-  var h = heroHtml(r) + '<div class="chiprow">' +
-    statHtml('☀️', 'Heute frei', euro(r.heuteRest), 'von ' + euro(r.planTag), r.heuteRest < 0) +
-    statHtml('🗓️', 'Woche frei', euro(r.woRest), 'von ' + euro(r.planWoche), r.woRest < 0) +
-    statHtml('💸', 'Heute ausgegeben', euro(r.heuteAus), 'Monat ' + euro(r.aus), false) + '</div>' +
-    '<div class="glass"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Plan ' + euro(r.planTag) + '/Tag</span></div>' + wochenChart(r, h0, 'klein2') + '</div>' +
-    einblickHtml(r) +
-    '<div class="abschnitt" style="margin:18px 4px 10px"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ›</button></div>' + (l.length ? l.map(txHtml).join('') : '<div class="karte klein">Noch keine Ausgaben. Mit + trägst du die erste ein.</div>');
-  if (!server && /github\.io$/.test(location.hostname)) { h += '<div class="karte klein warte">Noch keine Server-Adresse eingetragen – die Einträge bleiben vorerst nur auf diesem Handy. Unter „Mehr“ die Adresse deines PCs eintragen.</div>'; }
-  if (queue.length) { h += '<div class="klein warte" style="text-align:center">' + queue.length + ' Eintrag/Einträge werden gesendet, sobald der PC erreichbar ist.</div>'; }
-  return h;
-}
 
 // ---- Liste: nach Kategorie zusammengefasst ----------------------------------------------------
 function grpOffen(k) { return suche.trim() ? true : (offen[k] !== undefined ? offen[k] : (PC && listeKat === k)); }
@@ -867,41 +891,6 @@ function txHtml(a) {
   return '<button type="button" class="tx" style="--c:' + katFarbe(k) + '" data-a="bearbeiten" data-i="' + esc(a.id) + '"><span class="ic">' + katIk(k) + '</span>' +
     '<span class="tt"><b>' + esc(a.notiz || k) + '</b><small>' + esc(k) + ' · ' + esc(datumSchoen(a.datum)) + (a.frei ? ' · einmalig' : '') + '</small></span><b class="bt">' + euro(a.betrag) + '</b></button>';
 }
-function wochenChart(r, h0, klasse) {
-  var tage = wochenTage(h0), maxi = Math.max(r.planTag * 1.5, 1);
-  tage.forEach(function (t) { if (t.aus > maxi) { maxi = t.aus; } });
-  var h = '<div class="wk ' + klasse + '" style="grid-template-columns:repeat(' + tage.length + ',1fr)">';
-  tage.forEach(function (t) {
-    var pct = t.aus ? Math.max(5, Math.round(t.aus / maxi * 84)) : 3, rot = t.aus > r.planTag + 0.005;
-    h += '<div class="wt' + (t.heute ? ' heute' : '') + '"><div class="wb">' + (t.aus ? '' : '') + '<i class="' + (rot ? 'rot' : '') + (t.zukunft && !t.aus ? ' zu' : '') + '" style="height:' + pct + '%">' + (t.aus ? '<em>' + euro(t.aus).replace(',00', '') + '</em>' : '') + '</i></div><small>' + t.n + '</small></div>';
-  });
-  return h + '<div class="wp" style="bottom:calc(22px + (100% - 22px) * ' + Math.min(1, Math.max(0, r.planTag) / maxi).toFixed(3) + ')"></div></div>';
-}
-function heroHtml(r) {
-  var frac = r.verfuegbar > 0 ? r.rest / r.verfuegbar : 0, ring = r.rest < 0 || frac < .1 ? '#fb7185' : (frac < .25 ? '#fbbf24' : '#ffffff');
-  return '<div class="hero2"><div class="hl"><div class="lbl">Noch übrig diesen Monat</div><div class="num' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div>' +
-    '<div class="lbl">von ' + euro(r.verfuegbar) + ' · noch ' + r.kalTage + ' Tage</div>' +
-    '<div class="hz"><span>Ausgegeben <b>' + euro(r.aus) + '</b></span><span>' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div></div><div class="hr">' + ringSvg(frac, ring) + '</div></div>';
-}
-function statHtml(ik, t, w, sub, neg) { return '<div class="stat"><span class="si">' + ik + '</span><div class="st">' + t + '</div><div class="sw' + (neg ? ' neg' : '') + '">' + w + '</div><div class="ss">' + sub + '</div></div>'; }
-function pcUebersicht() {
-  var r = rechne(), h0 = heute(), l = neuesteZuerst(daten.ausgaben).slice(0, 7);
-  var woAnteil = r.planWoche > 0 ? Math.min(100, r.woAus / r.planWoche * 100) : 100;
-  var h = '<div class="bento"><div class="c7">' + heroHtml(r) + '</div><div class="c5 stack">' +
-    statHtml('☀️', 'Heute noch frei', euro(r.heuteRest), 'Tagesbudget ' + euro(r.planTag) + ' · heute ' + euro(r.heuteAus), r.heuteRest < 0) +
-    '<div class="stat"><span class="si">🗓️</span><div class="st">Mein Wochenbudget</div><div class="sw">' + euro(r.planWoche) + '</div><div class="ss">noch frei: <b class="' + (r.woRest < 0 ? 'neg' : 'gut') + '">' + euro(r.woRest) + '</b> · ausgegeben ' + euro(r.woAus) + '</div>' +
-    '<div class="s-bar w"><i class="' + (r.woRest < 0 ? 'rot' : '') + '" style="width:' + woAnteil.toFixed(0) + '%"></i></div></div></div>' +
-    '<div class="c7 glass"><div class="abschnitt"><b>Diese Woche</b><span class="pill">Tagesplan ' + euro(r.planTag) + '</span></div>' + wochenChart(r, h0, 'gross') + '</div>' +
-    '<div class="c5 glass p-neu"><div class="abschnitt"><b>Neue Ausgabe</b></div><input class="betrag" id="pb" inputmode="decimal" autocomplete="off" placeholder="0,00 €">' +
-    '<label>Kategorie</label><div class="chips" id="pchips">' + chipsHtml(entwurf.kategorie, 'pckat') + '</div>' +
-    '<div class="p-zwei"><div><label>Notiz</label><input id="pn" autocomplete="off" placeholder="optional"></div><div><label>Datum</label><input type="date" id="pd" value="' + h0 + '"></div></div>' +
-    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pf" style="width:auto"> Zählt nicht im Wochenbudget</label><button class="knopf" type="button" data-a="pcsave">Speichern</button></div>' +
-    '<div class="c4 glass"><div class="abschnitt"><b>Einblicke</b></div>' + einblickHtml(r) + '</div>' +
-    '<div class="c8 glass"><div class="abschnitt"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ansehen ›</button></div>' +
-    (l.length ? l.map(txHtml).join('') : '<div class="klein">Noch keine Ausgaben.</div>') + '</div></div>';
-  if (queue.length) { h += '<div class="klein warte" style="text-align:center;margin-top:14px">' + queue.length + ' Änderung(en) werden gesendet, sobald der Server erreichbar ist.</div>'; }
-  return h;
-}
 
 function katListeFuer(o, k) { return neuesteZuerst(daten.ausgaben.filter(function (a) { return a.kategorie === k && a.datum >= o.von && a.datum <= o.bis; })); }
 
@@ -923,43 +912,6 @@ function pcKatDetail(o) {
     }).join('') + '</tbody></table></div>';
 }
 
-function pcUeberblick(o) {
-  var arr = sortiert(o), pos = arr.filter(function (p) { return p[1] > 0; }), h = '', werte = [], labels = [], keys = [], i;
-  if (o.modus === 'monat') {
-    var m = o.m, neg = m.uebrig !== null && m.uebrig < 0;
-    h += '<div class="p-kpis drei">' + kpi('#34d399', '💸', 'Ausgegeben', euro(m.gesamt), false, esc(o.titel) + ' · ' + o.badge, null, false) +
-      kpi('#818cf8', '🧾', 'Verfügbar', m.verfuegbar === null ? '–' : euro(m.verfuegbar), false, 'Monatsbudget minus Fixkosten', null, false) +
-      kpi(neg ? '#fb7185' : '#22d3ee', '🎯', neg ? 'Zu viel ausgegeben' : 'Übrig', m.uebrig === null ? '–' : euro(Math.abs(m.uebrig)), neg, m.uebrig === null ? 'kein Budget gespeichert' : (neg ? 'über dem Budget' : 'noch im Budget'), null, false) + '</div>';
-    periodenKeys(heute()).slice(0, 12).reverse().forEach(function (k) {
-      var t = k.split('-'); keys.push(k); werte.push(monatInfo(k).gesamt); labels.push(MONATSNAMEN[+t[1] - 1].slice(0, 3) + ' ' + t[0].slice(2));
-    });
-  } else {
-    var mxi = 0; for (i = 0; i < 12; i++) { if (o.monate[i] > o.monate[mxi]) { mxi = i; } }
-    h += '<div class="p-kpis drei">' + kpi('#34d399', '💸', 'Ausgegeben ' + esc(o.titel), euro(o.gesamt), false, o.badge, null, false) +
-      kpi('#818cf8', '📅', 'Ø pro Monat', euro(o.schnitt), false, 'über die vergangenen Monate', null, false) +
-      kpi('#fbbf24', '📈', 'Teuerster Monat', o.monate[mxi] > 0 ? MONATSNAMEN[mxi] : '–', false, o.monate[mxi] > 0 ? euro(o.monate[mxi]) : '&nbsp;', null, false) + '</div>';
-    werte = o.monate; labels = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-  }
-  h += '<div class="p-grid gleich"><div class="karte"><div class="abschnitt"><b>Verteilung</b><span class="pill">' + esc(o.titel) + '</span></div>' +
-    (pos.length ? '<div class="donut">' + donutSvg(pos, o.gesamt, 230) + '</div>' : '<div class="klein">Keine Ausgaben in diesem Zeitraum.</div>') + '</div>' +
-    '<div class="karte"><div class="abschnitt"><b>Wo geht das Geld hin?</b><span class="klein">Zeile anklicken = Details</span></div>' +
-    '<table class="tabelle"><thead><tr><th>Kategorie</th><th style="width:30%">Anteil</th><th class="re">%</th><th class="re">Summe</th></tr></thead><tbody>' +
-    arr.map(function (p) {
-      var pct = o.gesamt > 0 ? p[1] / o.gesamt * 100 : 0;
-      return '<tr class="klick" style="--c:' + katFarbe(p[0]) + '" data-a="katauf" data-i="' + esc(p[0]) + '"><td>' + katIk(p[0]) + ' <b>' + esc(p[0]) + '</b></td>' +
-        '<td><div class="kk-bar" style="margin:0"><i style="width:' + Math.round(pct) + '%"></i></div></td><td class="re">' + Math.round(pct) + ' %</td><td class="betr">' + euro(p[1]) + '</td></tr>';
-    }).join('') + '</tbody></table></div></div>';
-  var mx = Math.max.apply(null, werte.concat([1]));
-  h += '<div class="karte"><div class="abschnitt"><b>' + (o.modus === 'monat' ? 'Verlauf der letzten Monate' : 'Monate ' + esc(o.titel)) + '</b><span class="klein">' +
-    (o.modus === 'monat' ? 'Balken anklicken = Monat öffnen · abgeschlossene Monate bleiben als Summe erhalten' : 'Ausgaben pro Monat') + '</span></div>' +
-    '<div class="p-chart" style="grid-template-columns:repeat(' + werte.length + ',1fr);height:210px">';
-  werte.forEach(function (s, idx) {
-    var pct = s ? Math.max(4, Math.round(s / mx * 100)) : 0, tag = o.modus === 'monat' ? 'button type="button" data-a="zeitgo" data-i="' + keys[idx] + '"' : 'div', zu = o.modus === 'monat' ? 'button' : 'div';
-    h += '<' + tag + ' class="sp' + (o.modus === 'monat' && keys[idx] === rueck ? ' an' : '') + '"><div class="bahn">' + (s ? '<span class="w" style="bottom:calc(' + pct + '% + 4px)">' + euro(s).replace(',00', '') + '</span>' : '') +
-      '<div class="saeule" style="height:' + (s ? pct : 2) + '%"></div></div><small>' + labels[idx] + '</small></' + zu + '>';
-  });
-  return h + '</div></div>';
-}
 
 function pcListe() {
   var g = listeGruppen(), n = 0, gesamt = 0, s = {};
@@ -1041,38 +993,14 @@ function viewEinst() {
 }
 
 // ---- Ultra Premium: Einblicke, Farben, Notiz-Vorschläge --------------------------------------------
-var FARBEN = { saphir: ['#4f8cff', '#14284f'], gruen: ['#34d399', '#0f3d30'], violett: ['#a78bfa', '#2e2459'], blau: ['#38bdf8', '#0c3a52'], pink: ['#f472b6', '#4a1634'] };
-function stilSetzen(n) { document.body.classList.remove('stil-clean', 'stil-modern'); document.body.classList.add(n === 'clean' ? 'stil-clean' : 'stil-modern'); }
-function farbeSetzen(n) {
-  var f = FARBEN[n] || FARBEN.saphir, r = document.documentElement.style;
-  r.setProperty('--akzent', f[0]); r.setProperty('--akzent2', f[1]);
-}
-function designHtml() {
-  var cur = localStorage.getItem('budget3_farbe') || 'saphir';
-  return '<div class="karte">' + tk('🎨', 'Farbe', 'Premium') + '<div class="klein">Wähle deine Akzentfarbe.</div><div class="farben">' +
-    Object.keys(FARBEN).map(function (n) { return '<button type="button" class="farbe' + (n === cur ? ' an' : '') + '" style="--f:' + FARBEN[n][0] + '" data-a="farbe" data-i="' + n + '" aria-label="' + n + '"></button>'; }).join('') + '</div>' +
-    '<div class="klein" style="margin-top:14px">Stil</div><div class="chips">' +
-    [['modern', 'Glas'], ['clean', 'Flach']].map(function (x) { return '<button type="button" class="chip' + (x[0] === " + st + " ? ' an' : '') + '" data-a="stil" data-i="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
-}
 function helpHtml() {
   function z(t, x) { return '<div class="einblick"><span>›</span><span><b>' + t + '</b><br><span class="klein">' + x + '</span></span></div>'; }
   return '<div class="karte">' + tk('💡', 'So liest du die Startseite') +
     z('Heute noch frei', 'Tagesbudget minus das, was du heute ausgegeben hast. Tagesbudget = (Monatsbudget − Fixkosten) ÷ Einkaufstage des Monats. Sonntage zählen nicht.') +
     z('Noch übrig diesen Monat', 'Verfügbar minus ALLE Ausgaben des Monats, auch die als einmalig markierten.') +
     z('Mein Wochenbudget', 'Tagesbudget × 6 Einkaufstage. Bleibt fest. Rot = über dem Tagesplan. Einmalige Käufe zählen hier nicht.') +
+    z('Diese Woche', 'Tippe auf einen Tag im Diagramm, um zu sehen, was du an dem Tag ausgegeben hast – oder auf „Ganze Woche anzeigen“.') +
     z('Einblicke', 'Hochrechnung bis Monatsende aus deinem normalen Tempo (ohne einmalige Käufe) und dein größter Posten.') + '</div>';
-}
-function einblickHtml(r) {
-  var vergangen = Math.max(7, r.tageGes - r.tageUeb + (r.heuteSo ? 0 : 1)), schnitt = r.ausPlan / vergangen, prog = (r.aus - r.ausPlan) + schnitt * r.tageGes, sum = katSummen(r.anfang, r.ende), top = null;
-  Object.keys(sum).forEach(function (k) { if (!top || sum[k] > sum[top]) { top = k; } });
-  var zeilen = '';
-  function z(ik, t) { zeilen += '<div class="einblick"><span>' + ik + '</span><span>' + t + '</span></div>'; }
-  if (r.aus > 0) {
-    var d = r.verfuegbar - prog;
-    z(d < 0 ? '⚠️' : '✅', d < 0 ? 'Im jetzigen Tempo fehlen dir bis Monatsende etwa <b class="neg">' + euro(-d) + '</b>.' : 'Im jetzigen Tempo bleiben dir am Monatsende etwa <b class="gut">' + euro(d) + '</b> übrig.');
-    if (top) { z(katIk(top), '<b>' + esc(top) + '</b> ist dein größter Posten: ' + euro(sum[top]) + ' (' + Math.round(sum[top] / r.aus * 100) + ' %).'); }
-  } else { z('🌱', 'Noch keine Ausgaben in diesem Monat – alles auf Anfang.'); }
-  return '<div class="karte hero" style="--c:#fbbf24">' + tk('✨', 'Einblicke', 'Ultra') + zeilen + '</div>';
 }
 function notizChips() {
   var seen = {}, l = [];
@@ -1081,7 +1009,6 @@ function notizChips() {
 }
 
 // ---- Löschen, Sicherung, Bewegung ----------------------------------------------------------------
-function tick() { try { if (navigator.vibrate) { navigator.vibrate(10); } } catch (e) { /* egal */ } }
 function gefahrHtml() {
   return '<div class="karte gefahr">' + tk('🗑️', 'Daten & Sicherung') +
     '<div class="klein" style="line-height:1.5">Lade dir vorher eine Sicherung herunter. „Alle Ausgaben löschen“ behält Budget und Fixkosten, „Alles löschen“ setzt die ganze App zurück – auf dem Handy und am PC.</div>' +
@@ -1099,7 +1026,7 @@ function frageLoeschen(m) {
 }
 function zaehlen() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) { return; }
-  Array.prototype.forEach.call(document.querySelectorAll('.gross,.p-kpi .wert'), function (x) {
+  Array.prototype.forEach.call(document.querySelectorAll('.hero2 .num,.p-kpi .wert,.gross'), function (x) {
     var m = x.textContent.match(/^(-?\d+),(\d\d) €$/); if (!m) { return; }
     var ziel = parseFloat(m[1] + '.' + m[2]), orig = x.textContent, t0 = null;
     function schritt(t) {
@@ -1200,8 +1127,10 @@ function speichern() {
 
 function aktion(a, i) {
   if (a === 'frei') { sheetFrei = !sheetFrei; el('freibtn').className = 'chip' + (sheetFrei ? ' an' : ''); return; }
-  if (a === 'stil') { localStorage.setItem('budget2_stil', i); stilSetzen(i); zeige(); return; }
-  if (a === 'farbe') { localStorage.setItem('budget3_farbe', i); farbeSetzen(i); zeige(); return; }
+  if (a === 'stil') { localStorage.setItem('budget4_stil', i); stilSetzen(i); zeige(); return; }
+  if (a === 'theme') { localStorage.setItem('budget4_theme', i); themeSetzen(i); zeige(); return; }
+  if (a === 'wtag') { wochenSel = (wochenSel === i) ? null : i; zeige(); return; }
+  if (a === 'dsel') { donutSel = (donutSel === i) ? null : i; zeige(); return; }
   if (a === 'notizv') { el('n').value = i; return; }
   if (a === 'plusb') { var f = el('b'); f.value = zahlSchoen(Math.round(((zahl(f.value) || 0) + Number(i)) * 100) / 100); f.focus(); return; }
   if (a === 'delask') { frageLoeschen(i); return; }
@@ -1252,8 +1181,8 @@ function aktion(a, i) {
     el('kathint').textContent = KATINFO[i] || '';
     return;
   }
-  if (a === 'modus') { ueberModus = i; katOffen = null; zeige(); return; }
-  if (a === 'zeitgo' && i) { if (ueberModus === 'monat') { rueck = i; } else { jahr = i; } katOffen = null; zeige(); return; }
+  if (a === 'modus') { ueberModus = i; katOffen = null; donutSel = null; zeige(); return; }
+  if (a === 'zeitgo' && i) { if (ueberModus === 'monat') { rueck = i; } else { jahr = i; } katOffen = null; donutSel = null; zeige(); return; }
   if (a === 'katauf') { katOffen = i; zeige(); window.scrollTo(0, 0); return; }
   if (a === 'katzu') { katOffen = null; zeige(); return; }
   if (a === 'speichern') { speichern(); return; }
@@ -1327,8 +1256,8 @@ if ('serviceWorker' in navigator && /QtWebEngine/.test(navigator.userAgent)) {
   }).catch(function () { /* nicht schlimm, App läuft trotzdem */ });
 }
 
-farbeSetzen(localStorage.getItem('budget3_farbe') || 'saphir');
-stilSetzen(localStorage.getItem('budget2_stil') || 'modern');
+themeSetzen(ladeTheme());
+stilSetzen(ladeStil());
 zeige(); animiere();
 sync();
 })();
