@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#0a0c14">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <style>
 /* ===== Budget · Ultra Premium 2 — ein Stylesheet, Farbwelten + 4 Stile über Variablen ===== */
 :root{
-  --bg:#070b17;--karte:#0f1730;--karte2:#162043;--rand:#222d54;--text:#eef2ff;--leise:#8a96b8;
-  --akzent:#4f8cff;--akzent2:#14284f;--akzent3:#8b5cf6;--onakz:#fff;--rot:#fb7185;--gelb:#fbbf24;--gruen:#34d399;
+  --bg:#0a0c14;--karte:#12151f;--karte2:#1a1e2b;--rand:#262b3b;--text:#f1f3f9;--leise:#8b93a7;
+  --akzent:#6c8cff;--akzent2:#1c2548;--akzent3:#a78bfa;--onakz:#fff;--rot:#fb7185;--gelb:#fbbf24;--gruen:#34d399;
   --r:22px;--kbg:color-mix(in srgb,var(--karte) 74%,transparent);--kbord:1px solid var(--rand);--kfx:0 12px 32px rgba(0,0,0,.28);--blur:blur(14px);
   --hbg:linear-gradient(135deg,color-mix(in srgb,var(--akzent) 68%,#000),color-mix(in srgb,var(--akzent3) 66%,#000));
   --hbord:1px solid rgba(255,255,255,.16);--hfx:0 22px 50px color-mix(in srgb,var(--akzent) 28%,transparent);--htext:#fff;
@@ -214,6 +214,64 @@ main.neu .wb i,main.neu .tbahn i{animation:waechst .7s .15s cubic-bezier(.2,.9,.
   .egrid{columns:2;column-gap:18px;max-width:1160px}.egrid .karte{margin-bottom:18px}#toast{bottom:28px;left:calc(50% + 138px)}body{padding-bottom:0}
 }
 @media (max-width:899px){.p-kpis{grid-template-columns:1fr 1fr}}
+
+/* ===== REDESIGN 2026 · „Aurora“ — ruhige Flächen, weiche Lichtkanten, ein klarer Akzent ===== */
+:root{--r:20px;--kbord:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  --kfx:inset 0 1px 0 color-mix(in srgb,var(--text) 7%,transparent),0 18px 40px -18px rgba(0,0,0,.65);
+  --kbg:linear-gradient(180deg,color-mix(in srgb,var(--karte2) 55%,var(--karte)),var(--karte));--blur:none;
+  --hbg:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--akzent3) 55%,transparent),transparent 60%),linear-gradient(150deg,color-mix(in srgb,var(--akzent) 78%,#000),color-mix(in srgb,var(--akzent) 38%,#000));
+  --hbord:1px solid rgba(255,255,255,.14);--hfx:inset 0 1px 0 rgba(255,255,255,.22),0 30px 60px -24px color-mix(in srgb,var(--akzent) 60%,transparent);
+  --bgfx:radial-gradient(700px 420px at 100% -10%,color-mix(in srgb,var(--akzent) 14%,transparent),transparent),radial-gradient(600px 400px at -10% 0%,color-mix(in srgb,var(--akzent3) 10%,transparent),transparent);
+  --knopf:linear-gradient(180deg,color-mix(in srgb,var(--akzent) 86%,#fff),var(--akzent));--balken:linear-gradient(180deg,color-mix(in srgb,var(--akzent) 92%,#fff),color-mix(in srgb,var(--akzent) 55%,var(--akzent3)))}
+html,body{font-family:"Inter","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+::selection{background:color-mix(in srgb,var(--akzent) 40%,transparent)}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.ultra{background:color-mix(in srgb,var(--akzent) 18%,transparent);color:var(--akzent);border:1px solid color-mix(in srgb,var(--akzent) 40%,transparent)}
+#status{background:color-mix(in srgb,var(--karte) 80%,transparent);border-color:color-mix(in srgb,var(--text) 10%,transparent);font-weight:600;font-size:12.5px}
+#status.ok::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gruen);margin-right:7px;box-shadow:0 0 0 3px color-mix(in srgb,var(--gruen) 25%,transparent)}
+.karte{padding:20px}
+.abschnitt b,.tk b{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.klein{color:var(--leise)}
+.pill{background:color-mix(in srgb,var(--text) 6%,transparent);border-color:transparent;font-weight:600}
+.pill.top{background:color-mix(in srgb,var(--akzent) 16%,transparent);border-color:transparent}
+.tk-ik,.kk-ik,.tx .ic{border-radius:14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--akzent)) 30%,transparent)}
+.hero2{position:relative;overflow:hidden;padding:26px}
+.hero2::after{content:"";position:absolute;inset:auto -20% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.14),transparent);pointer-events:none}
+.hero2 .lbl{font-size:12.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;opacity:.78}
+.hero2 .num{font-weight:800;letter-spacing:-2px}
+.hbar{height:10px;border-radius:5px}.hbar i{border-radius:5px;box-shadow:0 0 14px rgba(255,255,255,.45)}
+.hm{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px}
+input,select{background:color-mix(in srgb,var(--text) 5%,var(--karte));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--akzent);box-shadow:0 0 0 4px color-mix(in srgb,var(--akzent) 22%,transparent)}
+label{font-weight:600;font-size:12.5px;letter-spacing:.2px}
+.knopf{border-radius:15px;font-weight:700;letter-spacing:-.1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px -8px color-mix(in srgb,var(--akzent) 70%,transparent);transition:transform .12s,filter .12s}
+.knopf.grau{background:color-mix(in srgb,var(--text) 7%,transparent);border-color:transparent}
+.knopf.rot,.klein-knopf.rot{background:color-mix(in srgb,var(--rot) 14%,transparent);border-color:color-mix(in srgb,var(--rot) 35%,transparent);color:var(--rot)}
+.klein-knopf,.pfeil,.icb{background:color-mix(in srgb,var(--text) 6%,transparent);border-color:transparent;border-radius:12px;font-weight:600}
+.chip{background:color-mix(in srgb,var(--text) 6%,transparent);border-color:transparent;font-weight:600;font-size:14px}
+.chip.an{background:color-mix(in srgb,var(--akzent) 20%,transparent);color:var(--akzent);box-shadow:inset 0 0 0 1.5px var(--akzent)}
+.seg{background:color-mix(in srgb,var(--text) 5%,transparent);border:0;padding:4px;border-radius:16px}
+.seg button{border-radius:12px;transition:all .18s}.seg button.an{background:var(--karte2);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}
+.tx{background:color-mix(in srgb,var(--text) 3.5%,transparent);border-color:transparent;border-radius:18px;transition:background .15s,transform .12s}
+.tx:hover{background:color-mix(in srgb,var(--akzent) 9%,transparent);border-color:transparent}.tx:active{transform:scale(.99)}
+.kk{background:var(--kbg);border-radius:18px}.kk-bar,.wbar,.fortschritt{height:7px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.wb i,.tbahn i{border-radius:10px 10px 5px 5px;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--akzent) 70%,transparent)}
+.wt.sel,.tb.an{background:color-mix(in srgb,var(--akzent) 12%,transparent);box-shadow:none}
+.kachel{background:color-mix(in srgb,var(--text) 5%,transparent);border-color:transparent;border-radius:16px}
+.tm{background:color-mix(in srgb,var(--text) 4%,transparent);border-color:transparent;border-radius:16px}.tm.an{box-shadow:inset 0 0 0 2px var(--akzent)}
+.tmf{box-shadow:0 4px 10px rgba(0,0,0,.35)}
+hr,.zeile,.eintrag,.einblick,.gk-liste,.wdetail{border-color:color-mix(in srgb,var(--text) 7%,transparent)}
+nav{border-radius:28px;background:color-mix(in srgb,var(--karte) 78%,transparent);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);box-shadow:0 20px 50px -10px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,var(--text) 8%,transparent)}
+nav button{font-weight:600}nav button.aktiv:not(.fab)::before{width:18px;height:3px;top:2px;background:var(--akzent);box-shadow:0 0 10px var(--akzent)}
+nav button.fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 28px -6px color-mix(in srgb,var(--akzent) 75%,transparent)}
+#toast{background:color-mix(in srgb,var(--karte2) 92%,transparent);backdrop-filter:blur(14px);border-color:color-mix(in srgb,var(--akzent) 50%,transparent);font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.sheetbg{background:rgba(3,5,10,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sheet{background:var(--karte);border-color:color-mix(in srgb,var(--text) 9%,transparent);border-radius:28px 28px 0 0}
+.gefahr{border-color:color-mix(in srgb,var(--rot) 35%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--rot) 12%,var(--karte)),var(--karte) 70%)}
+.p-kpi{border-top:0;position:relative;overflow:hidden}.p-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c);border-radius:4px}
+.tabelle th{text-transform:uppercase;letter-spacing:.8px;font-size:11px}.tabelle tr.gruppe td{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.tabelle tbody tr:hover td{background:color-mix(in srgb,var(--akzent) 6%,transparent)}
+@media (min-width:900px){nav{background:color-mix(in srgb,var(--karte) 88%,transparent)}.navlogo{font-size:22px;letter-spacing:-.5px}nav button.aktiv{background:color-mix(in srgb,var(--akzent) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 28%,transparent)}}
 </style>
 </head>
 <body>
@@ -486,10 +544,10 @@ function monatInfo(key, h) {
 // ---------------------------------------------------------------- Ansichten
 // ===== Neu: Farbwelten & Stile ==============================================================
 var THEMES = {   // [Name, Gruppe, Hintergrund, Karte, Karte2, Rand, Text, Leise, Akzent, Akzent dunkel, Akzent 2, Schrift auf Knöpfen]
-  saphir:     ['Saphir', 'lebhaft', '#070b17', '#0f1730', '#162043', '#222d54', '#eef2ff', '#8a96b8', '#4f8cff', '#14284f', '#8b5cf6', '#ffffff'],
-  smaragd:    ['Smaragd', 'lebhaft', '#06110e', '#0c1c18', '#132923', '#1e3b33', '#ecfdf5', '#86a89c', '#34d399', '#0f3d30', '#22d3ee', '#04140d'],
-  violett:    ['Violett', 'lebhaft', '#0c0816', '#161026', '#20183a', '#30275a', '#f3efff', '#9a90bd', '#a78bfa', '#2e2459', '#f472b6', '#120a24'],
-  rose:       ['Rosé', 'lebhaft', '#12080e', '#1e1019', '#2a1824', '#3d2433', '#fff0f6', '#b293a3', '#f472b6', '#4a1634', '#fb923c', '#2a0a18'],
+  saphir:     ['Mitternacht', 'lebhaft', '#0a0c14', '#12151f', '#1a1e2b', '#262b3b', '#f1f3f9', '#8b93a7', '#6c8cff', '#1c2548', '#a78bfa', '#ffffff'],
+  smaragd:    ['Smaragd', 'lebhaft', '#07100e', '#0e1816', '#152320', '#213631', '#ecf6f2', '#82a095', '#2dd4a3', '#11392f', '#38bdf8', '#04130e'],
+  violett:    ['Violett', 'lebhaft', '#0d0a15', '#171221', '#1f192d', '#2f2742', '#f4f0fb', '#9a91b3', '#a98bff', '#2c2354', '#f472b6', '#130b24'],
+  rose:       ['Rosé', 'lebhaft', '#120a0f', '#1c1218', '#261a21', '#3a2832', '#fbf0f4', '#b095a1', '#fb7ba8', '#4a1a2e', '#fdba74', '#2a0a18'],
   salbei:     ['Salbei', 'gedämpft', '#0f1311', '#161c19', '#1e2622', '#2a352f', '#e7ece6', '#93a399', '#8fb996', '#24362b', '#d4b483', '#101510'],
   daemmerung: ['Dämmerung', 'gedämpft', '#131017', '#1a1620', '#241e2c', '#322a3b', '#ece7f0', '#9d93a8', '#b79ac4', '#33293d', '#e0a99a', '#17101c'],
   sand:       ['Sand', 'gedämpft', '#14110e', '#1c1814', '#26211b', '#352e26', '#efe9e0', '#a39a8d', '#d4a373', '#3a2d20', '#a3b18a', '#1c130a'],
