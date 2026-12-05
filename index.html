@@ -287,6 +287,33 @@ nav button.fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 28px -6px c
 .hbar i.gelb{background:linear-gradient(90deg,#fde68a,#fbbf24);box-shadow:0 0 14px rgba(251,191,36,.6)}
 .hbar i.rot{background:linear-gradient(90deg,#fda4af,#fb7185);box-shadow:0 0 14px rgba(251,113,133,.6)}
 .hm{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.12)}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px;position:relative;z-index:1}
+.kgrid>*{min-width:0}
+.kfull{margin:0 0 16px;position:relative;z-index:1}
+.kgrid .hm,.kgrid .hk,.kfull .hk{
+  position:relative;overflow:hidden;margin:0;padding:18px 16px;min-height:124px;
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,255,255,.28);
+  border-radius:20px;color:var(--text);
+  box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.kgrid .hm .hmt,.kgrid .hk .hmt{font-size:12px;letter-spacing:.04em;opacity:.78;text-transform:none}
+.kgrid .hm .hmw,.kgrid .hk .hkw{font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+.kgrid .hm .hms,.kgrid .hk .hms,.kgrid .hk .hkz{font-size:12.5px;opacity:.8;margin-top:6px}
+.kfull .hk .hkw{font-size:28px}
+.kgrid .hk:active,.kfull .hk:active{transform:scale(.985)}
+/* Buttons zurücksetzen: Kacheln sind echte Buttons, aber sollen wie Karten aussehen */
+.kgrid .hk,.kfull .hk{
+  appearance:none;-webkit-appearance:none;font:inherit;font-family:inherit;color:var(--text);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;
+  text-align:left;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.kgrid .hm{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+/* Akzentfarbe je Kachel */
+.kgrid .hk .hkw.plus,.kfull .hk .hkw.plus{color:#86efac}
+.kgrid .hk .hkw.minus,.kfull .hk .hkw.minus{color:#fda4af}
+.kgrid .hk .hkz+.hkw,.kfull .hk .hkz+.hkw{border-top:1px solid rgba(255,255,255,.14)}
 .hkonto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;position:relative;z-index:1}
 .hk{font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0;padding:13px 12px;border-radius:18px;
   background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:transform .12s,background .15s}
@@ -322,6 +349,39 @@ body.stil-flach .hkst.bad,body.stil-kontur .hkst.bad{color:var(--rot)}
 .mehrmenu button span{font-size:20px;width:26px;text-align:center}.mehrmenu button small{display:block;font-weight:400;font-size:12px;color:var(--leise)}
 body.pc .mehrmenu{left:236px;right:auto;bottom:96px}
 @keyframes mmauf{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== Kacheln: dunkel, dezente Schrift, leicht lesbar ===== */
+:root{--kt-bg:linear-gradient(160deg,#3a4c8e,#2f3c74);--kt-rand:rgba(255,255,255,.10);--kt-text:#eef2ff;--kt-leise:#b9c4e8;--kt-gut:#9ff0cf;--kt-neg:#ffb3c1}
+.kgrid .hm,.kgrid .hk,.kfull .hk{
+  background:var(--kt-bg)!important;border:1px solid var(--kt-rand)!important;border-top-color:rgba(255,255,255,.12)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)!important;
+  backdrop-filter:blur(14px) saturate(140%)!important;-webkit-backdrop-filter:blur(14px) saturate(140%)!important;
+  color:var(--kt-text);border-radius:18px;padding:15px 15px 14px;min-height:112px;gap:2px;
+}
+.kgrid .hm .hmt,.kgrid .hk .hmt{font-size:12px;font-weight:500;color:var(--kt-leise);opacity:1;white-space:normal;overflow:visible;text-overflow:clip;width:auto;max-width:none;display:block}
+.kgrid .hm .hmw,.kgrid .hk .hkw{font-size:24px;font-weight:600;letter-spacing:-.01em;color:var(--kt-text);margin-top:4px}
+.kgrid .hm .hms,.kgrid .hk .hms,.kgrid .hk .hkz{font-size:12px;color:var(--kt-leise);opacity:1;margin-top:4px}
+.kfull .hk{padding:16px 16px 15px}
+.kfull .hk .hkw{font-size:24px;font-weight:600}
+.kgrid .hk .hkw.plus,.kfull .hk .hkw.plus,.kgrid .hm .hmw.plus{color:var(--kt-gut)}
+.kgrid .hk .hkw.minus,.kfull .hk .hkw.minus,.kgrid .hm .hmw.neg{color:var(--kt-neg)}
+.kgrid .hk .hkz.minus{color:var(--kt-neg);opacity:.9}
+.kgrid .hk .hkz.plus{color:var(--kt-gut);opacity:.95}
+.kgrid .hk .hkz b{font-weight:600;color:var(--kt-text)}
+.kgrid .hk .hkz+.hkw,.kfull .hk .hkz+.hkw{border-top:1px solid rgba(255,255,255,.08);padding-top:6px;margin-top:4px}
+.kgrid .hk .hkst,.kfull .hk .hkst{background:rgba(255,255,255,.07);color:var(--kt-text);font-weight:600;margin-top:6px}
+.kgrid .hk .hkst.ok,.kfull .hk .hkst.ok{background:rgba(52,211,153,.14);color:var(--kt-gut)}
+.kgrid .hm:active,.kgrid .hk:active,.kfull .hk:active{transform:scale(.985)}
+
+/* ===== Zusätzliche Designvorlagen: Matt, Schwebend, Minimal ===== */
+body.stil-matt{--r:18px;--kbg:color-mix(in srgb,var(--karte) 96%,transparent);--kbord:1px solid color-mix(in srgb,var(--text) 8%,transparent);--kfx:none;--blur:none;--hbg:color-mix(in srgb,var(--akzent) 30%,var(--karte));--hbord:1px solid color-mix(in srgb,var(--akzent) 30%,transparent);--hfx:none;--htext:var(--text);--bgfx:linear-gradient(transparent,transparent);--knopf:var(--akzent);--balken:var(--akzent);--navbg:var(--karte)}
+body.stil-matt .kgrid .hm,body.stil-matt .kgrid .hk,body.stil-matt .kfull .hk{background:var(--kt-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+
+body.stil-schweb{--r:24px;--kbg:var(--karte);--kbord:1px solid color-mix(in srgb,var(--text) 6%,transparent);--kfx:0 18px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);--blur:none;--hbg:linear-gradient(140deg,color-mix(in srgb,var(--akzent) 60%,var(--karte)),var(--karte));--hbord:1px solid color-mix(in srgb,var(--text) 8%,transparent);--hfx:0 26px 50px rgba(0,0,0,.5);--htext:var(--text);--bgfx:linear-gradient(transparent,transparent);--knopf:var(--akzent);--balken:var(--akzent);--navbg:var(--karte)}
+body.stil-schweb .kgrid .hm,body.stil-schweb .kgrid .hk,body.stil-schweb .kfull .hk{box-shadow:0 18px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3)!important}
+
+body.stil-minimal{--r:12px;--kbg:transparent;--kbord:1px solid color-mix(in srgb,var(--text) 12%,transparent);--kfx:none;--blur:none;--hbg:transparent;--hbord:1px solid color-mix(in srgb,var(--text) 14%,transparent);--hfx:none;--htext:var(--text);--bgfx:linear-gradient(transparent,transparent);--knopf:var(--akzent);--balken:var(--akzent);--navbg:var(--bg)}
+body.stil-minimal .kgrid .hm,body.stil-minimal .kgrid .hk,body.stil-minimal .kfull .hk{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:color-mix(in srgb,var(--text) 12%,transparent)!important}
 </style>
 </head>
 <body>
@@ -621,14 +681,15 @@ function monatInfo(key, h) {
 // ---------------------------------------------------------------- Ansichten
 // ===== Neu: Farbwelten & Stile ==============================================================
 var THEMES = {   // [Name, Gruppe, Hintergrund, Karte, Karte2, Rand, Text, Leise, Akzent, Akzent dunkel, Akzent 2, Schrift auf Knöpfen]
-  saphir:     ['Mitternacht', 'lebhaft', '#0a0c14', '#12151f', '#1a1e2b', '#262b3b', '#f1f3f9', '#8b93a7', '#6c8cff', '#1c2548', '#a78bfa', '#ffffff'],
   smaragd:    ['Smaragd', 'lebhaft', '#07100e', '#0e1816', '#152320', '#213631', '#ecf6f2', '#82a095', '#2dd4a3', '#11392f', '#38bdf8', '#04130e'],
   violett:    ['Violett', 'lebhaft', '#0d0a15', '#171221', '#1f192d', '#2f2742', '#f4f0fb', '#9a91b3', '#a98bff', '#2c2354', '#f472b6', '#130b24'],
   rose:       ['Rosé', 'lebhaft', '#120a0f', '#1c1218', '#261a21', '#3a2832', '#fbf0f4', '#b095a1', '#fb7ba8', '#4a1a2e', '#fdba74', '#2a0a18'],
   salbei:     ['Salbei', 'gedämpft', '#0f1311', '#161c19', '#1e2622', '#2a352f', '#e7ece6', '#93a399', '#8fb996', '#24362b', '#d4b483', '#101510'],
   daemmerung: ['Dämmerung', 'gedämpft', '#131017', '#1a1620', '#241e2c', '#322a3b', '#ece7f0', '#9d93a8', '#b79ac4', '#33293d', '#e0a99a', '#17101c'],
-  sand:       ['Sand', 'gedämpft', '#14110e', '#1c1814', '#26211b', '#352e26', '#efe9e0', '#a39a8d', '#d4a373', '#3a2d20', '#a3b18a', '#1c130a'],
-  nebel:      ['Nebel', 'gedämpft', '#0e1216', '#151b21', '#1d252d', '#2a343e', '#e6ebf0', '#92a0ad', '#7fa6c4', '#22313e', '#a8b5a2', '#0d141a']
+  nebel:      ['Nebel', 'gedämpft', '#0e1216', '#151b21', '#1d252d', '#2a343e', '#e6ebf0', '#92a0ad', '#7fa6c4', '#22313e', '#a8b5a2', '#0d141a'],
+  ruhig:      ['Ruhig', 'modern', '#10151b', '#161d25', '#1d2630', '#2a3642', '#e4eaf0', '#8d9ba8', '#7f9fb8', '#2a3d4f', '#8fb3a0', '#0c1116', '#3d5a6e', '#3f5c52'],
+  waldgruen:  ['Waldgrün', 'modern', '#0e1412', '#141d19', '#1b2622', '#2a3a33', '#e3ebe6', '#8ea097', '#7fa894', '#2c4a3d', '#7f9fa6', '#0b110e', '#3a5f4f', '#34505a'],
+  schiefer:   ['Schiefer', 'modern', '#101214', '#171a1e', '#1e2226', '#2d3339', '#e6e9ec', '#959ca3', '#9aa6b2', '#343c46', '#8e9d8f', '#0e1012', '#4a5563', '#435048'],
 };
 
 // Zweifarbige Farbwelten: Hauptkachel mit Verlauf aus zwei Farben. mk(Name, Gruppe, Hintergrund, Text, Akzent, Akzent 2, Kachel-Farbe 1, Kachel-Farbe 2)
@@ -638,47 +699,45 @@ function mk(n, g, bg, tx, a, a3, h1, h2) {
 }
 (function () {
   var N = {
-    bernstein:  mk('Bernstein & Bordeaux', 'edel', '#140d0c', '#f7ede6', '#f0a85c', '#d9776a', '#9a4a14', '#5e1426'),
     kupfer:     mk('Kupfer & Pflaume', 'edel', '#130e11', '#f6ece8', '#e3a47c', '#c58aa8', '#a1572b', '#4e2146'),
     champagner: mk('Champagner & Anthrazit', 'edel', '#101012', '#f3eee4', '#e6c98a', '#b9a07a', '#8a6a34', '#33343c'),
-    terrakotta: mk('Terrakotta & Salbei', 'edel', '#120f0d', '#f4ece4', '#e48a6c', '#8fbfa4', '#a9472b', '#33604f'),
-    rosegold:   mk('Roségold & Beere', 'edel', '#130d10', '#f8eded', '#f1b4a8', '#d58aa8', '#b5586f', '#471c3c'),
     olivgold:   mk('Oliv & Gold', 'edel', '#0f100b', '#f1efe0', '#dcbc62', '#9db06a', '#8c7220', '#37431f'),
     ozean:      mk('Ozean & Koralle', 'modern', '#081114', '#e9f5f4', '#4fd1c5', '#ff8f70', '#0b6e72', '#c4472f'),
-    nordlicht:  mk('Nordlicht', 'modern', '#080e17', '#e8f1f8', '#5eead4', '#8b95f8', '#0b7c76', '#4338ca'),
-    sonne:      mk('Sonnenuntergang', 'modern', '#140b0c', '#fbeee8', '#fb9a4b', '#f0589c', '#c2410c', '#8f1a52'),
     indigogold: mk('Indigo & Gold', 'modern', '#0a0b17', '#eeeefa', '#f5c451', '#7b80f2', '#3a34a8', '#a9731a'),
     petrolrose: mk('Petrol & Rosé', 'modern', '#081114', '#eaf3f4', '#6fc7cf', '#eaa3b7', '#13617a', '#9a3f66'),
     mint:       mk('Graphit & Mint', 'modern', '#0e1012', '#ecf3f0', '#7ee8b0', '#6bd6ee', '#1a6a55', '#2b3d52')
   };
   Object.keys(N).forEach(function (k) { THEMES[k] = N[k]; });
 })();
-var STILE = [['glas', 'Glas'], ['flach', 'Flach'], ['kontur', 'Kontur'], ['weich', 'Weich']];
+var STILE = [['glas', 'Glas'], ['flach', 'Flach'], ['kontur', 'Kontur'], ['weich', 'Weich'], ['matt', 'Matt'], ['schweb', 'Schwebend'], ['minimal', 'Minimal']];
 var KATMUTED = { Essen: '#8fb996', Tabak: '#b79ac4', 'Getränke': '#7fa6c4', Kosmetik: '#d4a373', Geschenke: '#d98fa6', Sonstiges: '#9aa5a0', Kaugummi: '#d9c38a' };
-var aktTheme = 'saphir', aktStil = 'glas', wochenSel = null, donutSel = null;
+var aktTheme = 'ruhig', aktStil = 'glas', wochenSel = null, donutSel = null;
 var TAGNAMEN = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 function katFarbe(k) { var m = (THEMES[aktTheme] && (THEMES[aktTheme][1] === 'gedämpft' || THEMES[aktTheme][1] === 'edel')) ? KATMUTED : KATFARBE; return m[k] || '#64748b'; }
 function ladeTheme() {
   var v = localStorage.getItem('budget4_theme');
-  if (!v) { v = { gruen: 'smaragd', blau: 'saphir', pink: 'rose', violett: 'violett', saphir: 'saphir' }[localStorage.getItem('budget3_farbe')] || 'saphir'; }
-  return THEMES[v] ? v : 'saphir';
+  if (!v) { v = { gruen: 'smaragd', blau: 'saphir', pink: 'rose', violett: 'violett', saphir: 'saphir' }[localStorage.getItem('budget3_farbe')] || 'ruhig'; }
+  return THEMES[v] ? v : 'ruhig';
 }
 function ladeStil() {
   var v = localStorage.getItem('budget4_stil');
   if (!v) { v = localStorage.getItem('budget2_stil') === 'clean' ? 'flach' : 'glas'; }
-  return ['glas', 'flach', 'kontur', 'weich'].indexOf(v) >= 0 ? v : 'glas';
+  return ['glas', 'flach', 'kontur', 'weich', 'matt', 'schweb', 'minimal'].indexOf(v) >= 0 ? v : 'glas';
 }
 function themeSetzen(n) {
-  aktTheme = THEMES[n] ? n : 'saphir';
+  aktTheme = THEMES[n] ? n : 'ruhig';
   var t = THEMES[aktTheme], r = document.documentElement.style, nm = ['--bg', '--karte', '--karte2', '--rand', '--text', '--leise', '--akzent', '--akzent2', '--akzent3', '--onakz'];
   nm.forEach(function (v, i) { r.setProperty(v, t[i + 2]); });
   r.setProperty('--rot', (t[1] === 'gedämpft' || t[1] === 'edel') ? '#e08a8a' : '#fb7185');
+  if (t[12]) { r.setProperty('--kt-bg', 'linear-gradient(140deg,color-mix(in srgb,' + t[12] + ' 86%,#000),color-mix(in srgb,' + t[13] + ' 86%,#000))'); }
+  else { r.setProperty('--kt-bg', 'linear-gradient(140deg,color-mix(in srgb,' + t[8] + ' 46%,#000),color-mix(in srgb,' + t[10] + ' 44%,#000))'); }
+  r.setProperty('--kt-text', '#f5f7ff'); r.setProperty('--kt-leise', 'color-mix(in srgb,#ffffff 78%,' + t[8] + ')');
   if (t[12]) { r.setProperty('--hbg', 'radial-gradient(90% 130% at 0% 0%,rgba(255,255,255,.16),transparent 55%),linear-gradient(140deg,' + t[12] + ',' + t[13] + ')'); r.setProperty('--hfx', 'inset 0 1px 0 rgba(255,255,255,.22),0 30px 60px -24px ' + t[12]); }
   else { r.removeProperty('--hbg'); r.removeProperty('--hfx'); }
   var m = document.querySelector('meta[name=theme-color]'); if (m) { m.setAttribute('content', t[2]); }
 }
 function stilSetzen(n) {
-  aktStil = ['glas', 'flach', 'kontur', 'weich'].indexOf(n) >= 0 ? n : 'glas';
+  aktStil = ['glas', 'flach', 'kontur', 'weich', 'matt', 'schweb', 'minimal'].indexOf(n) >= 0 ? n : 'glas';
   STILE.forEach(function (s) { document.body.classList.remove('stil-' + s[0]); });
   document.body.classList.add('stil-' + aktStil);
 }
@@ -757,16 +816,24 @@ function wochenKarte(r, h0) {
   return h;
 }
 function miniHtml(ik, t, w, sub, neg) { return '<div class="hm"><span class="hmt">' + ik + ' ' + t + '</span><b class="hmw' + (neg ? ' neg' : '') + '">' + w + '</b><span class="hms">' + sub + '</span></div>'; }
-function heroHtml(r) {
+function heroHtml(r, mobil) {
   var frac = r.verfuegbar > 0 ? Math.min(1, r.rest / r.verfuegbar) : 0, ring = r.rest < 0 || frac < .1 ? 'var(--rot)' : (frac < .25 ? '#fbbf24' : 'var(--htext)');
   var verbr = r.verfuegbar > 0 ? Math.min(100, Math.max(0, r.aus / r.verfuegbar * 100)) : 100;
   return '<div class="hero2"><div class="hkopf"><div><div class="lbl">Noch übrig diesen Monat</div><div class="num' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div>' +
     '<div class="lbl">von ' + euro(r.verfuegbar) + ' · noch ' + r.kalTage + ' Tage</div>' + (r.offen > 0.004 ? '<div class="lbl" style="text-transform:none;letter-spacing:0;opacity:.7;margin-top:3px">inkl. ' + euro(r.offen) + ' Fixkosten, die erst später abgehen</div>' : '') + '</div>' + ringSvg(frac, ring) + '</div>' +
     '<div class="hbar"><i class="' + (r.rest < 0 ? 'rot' : (verbr >= 80 ? 'gelb' : '')) + '" style="width:' + verbr.toFixed(0) + '%"></i></div>' +
     '<div class="hdat"><span>Ausgegeben <b>' + euro(r.aus) + '</b></span><span>' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div>' +
-    '<div class="hmini">' + miniHtml('☀️', 'Heute frei', euro(r.heuteRest), 'von ' + euro(r.planTag), r.heuteRest < 0) +
+    (mobil ? '' : '<div class="hmini">' + miniHtml('☀️', 'Heute frei', euro(r.heuteRest), 'von ' + euro(r.planTag), r.heuteRest < 0) +
     miniHtml('🗓️', 'Woche frei', euro(r.woRest), 'von ' + euro(r.planWoche), r.woRest < 0) +
-    miniHtml('💸', 'Heute aus', euro(r.heuteAus), 'Monat ' + euro(r.aus), false) + '</div>' + heroKonto(r) + '</div>';
+    miniHtml('💸', 'Heute aus', euro(r.heuteAus), 'Monat ' + euro(r.aus), false) + '</div>' + heroKonto(r)) + '</div>';
+}
+function kachelnHtml(r) {   // mobil: Zweierkacheln, Zusatz-Budget in voller Breite
+  return '<div class="kgrid">' +
+    miniHtml('☀️', 'Heute frei', euro(r.heuteRest), 'von ' + euro(r.planTag), r.heuteRest < 0) +
+    miniHtml('🗓️', 'Woche frei', euro(r.woRest), 'von ' + euro(r.planWoche), r.woRest < 0) +
+    miniHtml('💸', 'Heute aus', euro(r.heuteAus), 'Monat ' + euro(r.aus), false) +
+    heroKonto(r, 'a') + '</div>' +
+    '<div class="kfull">' + heroKonto(r, 'b') + '</div>';
 }
 
 // Geschätzter Kontostand von heute: letzter Bankstand (abzüglich "noch nicht abgebucht") minus alles, was seitdem ausgegeben/abgebucht wurde, plus Geldeingänge
@@ -796,13 +863,13 @@ function kontoSchaetzung(h) {
   return { jetzt: base - aus + zus - fix, base: base, start: base + ausP + fixP - zusP, startDatum: ps };
 }
 // Hauptkonto-Vergleich und kommende Geldeingänge direkt in der Hauptkachel
-function heroKonto(r) {
+function heroKonto(r, teil) {
   var k = daten.hauptkonto, h = heute(), p = periodeVon(h, daten.einstellungen.monatsstart), vorhanden = !!k && k.stand !== undefined && k.stand !== null;
   var a, l = [], sum = 0;
   daten.fixkosten.forEach(function (f) { var d = fixFaellig(f, p); if (d && h < d) { l.push({ n: f.name, d: d, b: fixSumme(f) }); sum += fixSumme(f); } });
   l.sort(function (x, y) { return x.d < y.d ? -1 : 1; });
   var sc = vorhanden ? kontoSchaetzung(h) : null, nach = r.rest - sum;
-  a = '<button type="button" class="hk" data-t="einst"><span class="hmt">🏦 Hauptkonto</span>';
+  a = '<button type="button" class="hk" data-t="einst"><span class="hmt">📶 ' + esc(l.length ? (l[0].n || 'Fixkosten') : 'Fixkosten') + '</span>';
   if (l.length) {
     a += '<span class="hkz"><span>Noch übrig</span><b>' + euro(r.rest) + '</b></span>';
     l.slice(0, 2).forEach(function (x) { a += '<span class="hkz minus"><span>− ' + esc(x.n || 'Fixkosten') + ' ' + kurzDatum(x.d) + '</span><b>' + euro(x.b) + '</b></span>'; });
@@ -811,7 +878,7 @@ function heroKonto(r) {
   } else {
     a += '<b class="hkw">' + euro(r.rest) + '</b><span class="hkst ok">Noch übrig</span>';
   }
-  a += '<span class="hms">' + (sc ? 'Bank geschätzt heute ' + euro(sc.jetzt) + ' (Stand ' + euro(k.stand) + (k.datum ? ' am ' + kurzDatum(k.datum) : '') + ')' : 'Bankstand eintragen ›') + '</span></button>';
+  a += '</button>';
   var kommend = (daten.einkommen || []).filter(function (z) { return z.datum > h; }).sort(function (x, y) { return x.datum < y.datum ? -1 : (x.datum > y.datum ? 1 : 0); });
   var da = zusatzBis(h, p), b, inMonat = kommend.filter(function (z) { return z.datum <= p.ende; }), spaeter = kommend.length - inMonat.length, plus = 0;
   inMonat.forEach(function (z) { plus += Number(z.betrag) || 0; });
@@ -830,6 +897,8 @@ function heroKonto(r) {
     b = '<button type="button" class="hk leer" data-t="einst"><span class="hmt">💰 Zusatz-Budget</span><b class="hkw">' + (da > 0 ? '+' + euro(da) : 'Nichts geplant') + '</b>' +
       '<span class="hms">' + (da > 0 ? 'diesen Monat schon da (in „Noch übrig“)' : 'Datum + Betrag eintragen ›') + '</span></button>';
   }
+  if (teil === 'a') { return a; }
+  if (teil === 'b') { return b; }
   return '<div class="hkonto">' + a + b + '</div>';
 }
 function einblickHtml(r) {
@@ -848,7 +917,7 @@ function viewUebersicht() { return viewUebersicht0(); }
 function viewUebersicht0() {
   if (PC) { return pcUebersicht(); }
   var r = rechne(), h0 = heute(), l = neuesteZuerst(daten.ausgaben).slice(0, 5);
-  var h = heroHtml(r) + wochenKarte(r, h0) + einblickHtml(r) +
+  var h = heroHtml(r, true) + kachelnHtml(r) + wochenKarte(r, h0) + einblickHtml(r) +
     '<div class="abschnitt" style="margin:18px 4px 10px"><b>Letzte Ausgaben</b><button class="klein-knopf" type="button" data-t="liste">Alle ›</button></div>' + (l.length ? l.map(txHtml).join('') : '<div class="karte klein">Noch keine Ausgaben. Mit + trägst du die erste ein.</div>');
   if (!server && /github\.io$/.test(location.hostname)) { h += '<div class="karte klein warte">Noch keine Server-Adresse eingetragen – die Einträge bleiben vorerst nur auf diesem Handy. Unter „Mehr“ die Adresse deines PCs eintragen.</div>'; }
   if (queue.length) { h += '<div class="klein warte" style="text-align:center">' + queue.length + ' Eintrag/Einträge werden gesendet, sobald der PC erreichbar ist.</div>'; }
