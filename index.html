@@ -272,6 +272,10 @@ nav button.fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 28px -6px c
 .tabelle th{text-transform:uppercase;letter-spacing:.8px;font-size:11px}.tabelle tr.gruppe td{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .tabelle tbody tr:hover td{background:color-mix(in srgb,var(--akzent) 6%,transparent)}
 @media (min-width:900px){nav{background:color-mix(in srgb,var(--karte) 88%,transparent)}.navlogo{font-size:22px;letter-spacing:-.5px}nav button.aktiv{background:color-mix(in srgb,var(--akzent) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 28%,transparent)}}
+
+/* Fixkosten mit Abbuchungstag */
+.fixzeile{grid-template-columns:1fr 64px 40px 40px auto}.fixkopf{grid-template-columns:1fr 64px 40px 40px 36px}.fixkopf span:nth-child(4){text-align:center}
+.fixzeile input{padding:11px 4px}.fixzeile input:first-child{padding-left:10px}
 </style>
 </head>
 <body>
@@ -472,6 +476,17 @@ function wochenStart(h) { var wd = new Date(parseD(h)).getUTCDay(); return isoD(
 function istSo(d) { return new Date(parseD(d)).getUTCDay() === 0; }
 function werktage(von, bis) { var n = 0; for (var t = parseD(von), e = parseD(bis); t <= e; t += 86400000) { if (new Date(t).getUTCDay() !== 0) { n++; } } return n; }
 function fixSumme(f) { var n = (f.anzahl === undefined || f.anzahl === null) ? 1 : Number(f.anzahl); return (Number(f.betrag) || 0) * (isNaN(n) ? 0 : n); }
+function fixFaellig(f, p) {   // Abbuchungstag (1-31) -> Datum in dieser Periode, sonst null
+  var t = Math.round(Number(f.tag) || 0); if (t < 1 || t > 31) { return null; }
+  var a = p.start.split('-'), j = +a[0], m = +a[1];
+  for (var k = 0; k < 2; k++) {
+    var le = new Date(Date.UTC(j, m, 0)).getUTCDate(), d = isoD(Date.UTC(j, m - 1, Math.min(t, le)));
+    if (d >= p.start) { return d; }
+    m++; if (m > 12) { m = 1; j++; }
+  }
+  return null;
+}
+function fixOffen(h, p) { var s = 0; daten.fixkosten.forEach(function (f) { var d = fixFaellig(f, p); if (d && h < d) { s += fixSumme(f); } }); return s; }
 function zahlSchoen(n) { return String(Number(n)).replace('.', ','); }
 
 function rechne(h) {
@@ -486,11 +501,11 @@ function rechne(h) {
     if (a.datum >= mo && a.datum <= so) { woAus += b; }
     if (a.datum === h) { heuteAus += b; }
   });
-  var budget = Number(e.monatsbudget) || 0, verf = budget - fix;
+  var budget = Number(e.monatsbudget) || 0, verf = budget - fix, offen = fixOffen(h, p);   // offen = Fixkosten, die erst später im Monat abgehen
   var heuteSo = istSo(h), kalTage = diffTage(h, p.ende) + 1, tageGes = Math.max(1, werktage(p.start, p.ende)), tageUeb = Math.max(1, werktage(heuteSo ? isoD(parseD(h) + 86400000) : h, p.ende));   // Sonntage zählen nicht (Läden zu)
-  var planTag = verf / tageGes, rest = verf - aus;
+  var planTag = verf / tageGes, rest = verf - aus + offen;
   var ueberzug = Math.min(0, planTag * (tageGes - tageUeb + (heuteSo ? 0 : 1)) - ausPlan);   // nur was über dem Plan ausgegeben wurde
-  return { anfang: p.start, ende: p.ende, budget: budget, fix: fix, verfuegbar: verf,
+  return { anfang: p.start, ende: p.ende, budget: budget, fix: fix, offen: offen, verfuegbar: verf,
     planTag: planTag, planWoche: planTag * 6, aus: aus, rest: rest, tageGes: tageGes, tageUeb: tageUeb,
     realTag: planTag + ueberzug / tageUeb, realWoche: (planTag + ueberzug / tageUeb) * 6, kalTage: kalTage, heuteSo: heuteSo, ausPlan: ausPlan,
     woAus: woAus, woRest: planTag * 6 - woAus, heuteAus: heuteAus, heuteRest: (heuteSo ? 0 : planTag) - heuteAus };
@@ -529,15 +544,15 @@ function periodenKeys(h) {
 }
 function monatInfo(key, h) {
   h = h || heute();
-  var e = daten.einstellungen, p = periodeKey(key, e.monatsstart), sum = katSummen(p.start, p.ende), gesamt = 0, verf = null;
+  var e = daten.einstellungen, p = periodeKey(key, e.monatsstart), sum = katSummen(p.start, p.ende), gesamt = 0, verf = null, off = 0;
   var cl = (daten.perioden && daten.perioden[key]) ? daten.perioden[key].summen : null;
   if (cl) { Object.keys(cl).forEach(function (k) { sum[k] = (sum[k] || 0) + cl[k]; }); }
   Object.keys(sum).forEach(function (k) { gesamt += sum[k]; });
   if (periodeVon(h, e.monatsstart).key === key) {
     var fix = 0; daten.fixkosten.forEach(function (f) { fix += fixSumme(f); });
-    verf = (Number(e.monatsbudget) || 0) - fix;
+    verf = (Number(e.monatsbudget) || 0) - fix; off = fixOffen(h, p);
   } else if (daten.perioden && daten.perioden[key] && daten.perioden[key].budget !== undefined) { verf = daten.perioden[key].budget - daten.perioden[key].fix; }
-  return { key: key, start: p.start, ende: p.ende, summen: sum, gesamt: gesamt, verfuegbar: verf, uebrig: verf === null ? null : verf - gesamt };
+  return { key: key, start: p.start, ende: p.ende, summen: sum, gesamt: gesamt, verfuegbar: verf, uebrig: verf === null ? null : verf - gesamt + off };
 }
 // ---- ENDE MONATSRECHNUNG -------------------------------------------------------------------
 
@@ -654,10 +669,10 @@ function wochenKarte(r, h0) {
 }
 function miniHtml(ik, t, w, sub, neg) { return '<div class="hm"><span class="hmt">' + ik + ' ' + t + '</span><b class="hmw' + (neg ? ' neg' : '') + '">' + w + '</b><span class="hms">' + sub + '</span></div>'; }
 function heroHtml(r) {
-  var frac = r.verfuegbar > 0 ? r.rest / r.verfuegbar : 0, ring = r.rest < 0 || frac < .1 ? 'var(--rot)' : (frac < .25 ? '#fbbf24' : 'var(--htext)');
+  var frac = r.verfuegbar > 0 ? Math.min(1, r.rest / r.verfuegbar) : 0, ring = r.rest < 0 || frac < .1 ? 'var(--rot)' : (frac < .25 ? '#fbbf24' : 'var(--htext)');
   var verbr = r.verfuegbar > 0 ? Math.min(100, Math.max(0, r.aus / r.verfuegbar * 100)) : 100;
   return '<div class="hero2"><div class="hkopf"><div><div class="lbl">Noch übrig diesen Monat</div><div class="num' + (r.rest < 0 ? ' neg' : '') + '">' + euro(r.rest) + '</div>' +
-    '<div class="lbl">von ' + euro(r.verfuegbar) + ' · noch ' + r.kalTage + ' Tage</div></div>' + ringSvg(frac, ring) + '</div>' +
+    '<div class="lbl">von ' + euro(r.verfuegbar) + ' · noch ' + r.kalTage + ' Tage</div>' + (r.offen > 0.004 ? '<div class="lbl" style="text-transform:none;letter-spacing:0;opacity:.7;margin-top:3px">inkl. ' + euro(r.offen) + ' Fixkosten, die erst später abgehen</div>' : '') + '</div>' + ringSvg(frac, ring) + '</div>' +
     '<div class="hbar"><i class="' + (r.rest < 0 ? 'rot' : '') + '" style="width:' + verbr.toFixed(0) + '%"></i></div>' +
     '<div class="hdat"><span>Ausgegeben <b>' + euro(r.aus) + '</b></span><span>' + kurzDatum(r.anfang) + ' – ' + kurzDatum(r.ende) + '</span></div>' +
     '<div class="hmini">' + miniHtml('☀️', 'Heute frei', euro(r.heuteRest), 'von ' + euro(r.planTag), r.heuteRest < 0) +
@@ -1015,14 +1030,15 @@ function pcSpeichern() {
 // ---- Mehr: Einstellungen + Fixkosten + Server --------------------------------------------------
 function fixHtml() {
   var h = '<div class="abschnitt"><b>Fixkosten</b><span class="pill">jeden Monat</span></div>' +
-    '<div class="klein" style="margin:0 0 12px">Name, Betrag und wie oft im Monat (z. B. WLAN 1×, Friseur 2×). Die Summe wird vom Monatsbudget abgezogen. Bezahlte Einmal-Posten einfach entfernen.</div>' +
-    '<div class="fixkopf"><span>Name</span><span>Betrag €</span><span>Anzahl</span><span></span></div>';
+    '<div class="klein" style="margin:0 0 12px">Name, Betrag, wie oft im Monat (z. B. WLAN 1×) und Tag der Abbuchung (z. B. 27). Bis zu diesem Tag zählt der Posten in „Noch übrig“ noch nicht, das Tagesbudget rechnet ihn aber schon ein. Tag leer = gleich ab Monatsanfang. Bezahlte Einmal-Posten einfach entfernen.</div>' +
+    '<div class="fixkopf"><span>Name</span><span>Betrag €</span><span>Anzahl</span><span>Tag</span><span></span></div>';
   var sum = 0;
   fixListe.forEach(function (f, i) {
     sum += fixSumme(f);
     h += '<div class="fixzeile"><input id="fn' + i + '" value="' + esc(f.name) + '" placeholder="Name">' +
       '<input class="mitte" id="fb' + i + '" inputmode="decimal" value="' + esc(String(f.betrag).replace('.', ',')) + '">' +
       '<input class="mitte" id="fa' + i + '" inputmode="decimal" value="' + esc(zahlSchoen(f.anzahl === undefined ? 1 : f.anzahl)) + '">' +
+      '<input class="mitte" id="ft' + i + '" inputmode="numeric" placeholder="–" value="' + (f.tag ? esc(String(f.tag)) : '') + '">' +
       '<button class="klein-knopf rot" type="button" data-a="fixweg" data-i="' + i + '">✕</button></div>';
   });
   return h + '<div class="fixsumme"><span>Summe</span><span>' + euro(sum) + '</span></div>' +
@@ -1168,7 +1184,8 @@ function leseFix() {
   fixListe = fixListe.map(function (f, i) {
     var n = el('fn' + i), b = el('fb' + i);
     var an = el('fa' + i), anz = an ? zahl(an.value) : f.anzahl;
-    return { id: f.id, name: n ? n.value.trim() : f.name, betrag: b ? (zahl(b.value) || 0) : f.betrag, anzahl: isNaN(anz) || anz === undefined ? 1 : anz };
+    var tg = el('ft' + i), tag = tg ? Math.round(zahl(tg.value)) : f.tag;
+    return { id: f.id, name: n ? n.value.trim() : f.name, betrag: b ? (zahl(b.value) || 0) : f.betrag, anzahl: isNaN(anz) || anz === undefined ? 1 : anz, tag: (!tag || isNaN(tag) || tag < 1 || tag > 31) ? 0 : tag };
   });
 }
 
@@ -1246,7 +1263,7 @@ function aktion(a, i) {
   if (a === 'speichern') { speichern(); return; }
   if (a === 'bearbeiten') { oeffneSheet(i); return; }
   if (a === 'loeschen') { if (confirm('Wirklich löschen?')) { aendern({ op: 'del', id: i }); schliesseSheet(); zeige(); toast('Gelöscht'); } return; }
-  if (a === 'fixplus') { leseFix(); fixListe.push({ id: neueId(), name: '', betrag: 0, anzahl: 1 }); el('fixkarte').innerHTML = fixHtml(); return; }
+  if (a === 'fixplus') { leseFix(); fixListe.push({ id: neueId(), name: '', betrag: 0, anzahl: 1, tag: 0 }); el('fixkarte').innerHTML = fixHtml(); return; }
   if (a === 'fixweg') { leseFix(); fixListe.splice(parseInt(i, 10), 1); el('fixkarte').innerHTML = fixHtml(); return; }
   if (a === 'fixsave') { leseFix(); aendern({ op: 'fix', liste: JSON.parse(JSON.stringify(fixListe)) }); el('fixkarte').innerHTML = fixHtml(); toast('✔ Fixkosten gespeichert'); return; }
   if (a === 'einstsave') {
