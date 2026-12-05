@@ -314,6 +314,14 @@ body.stil-flach .hkst.bad,body.stil-kontur .hkst.bad{color:var(--rot)}
 .jmg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jmg label{margin-top:6px;font-size:11.5px}
 .jinfo{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--leise);margin-top:8px}.jinfo b{color:var(--text)}.jinfo b.gut{color:var(--gruen)}.jinfo b.neg{color:var(--rot)}.jinfo i{font-style:normal;opacity:.8}
 .jm .chip{margin-top:8px}.jm.leer{opacity:.6}.jm.leer:focus-within{opacity:1}
+
+.mehrmenu{position:fixed;z-index:20;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));min-width:230px;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--karte2) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid color-mix(in srgb,var(--text) 12%,transparent);box-shadow:0 22px 50px -10px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:4px;animation:mmauf .16s ease-out}
+.mehrmenu[hidden]{display:none}
+.mehrmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.mehrmenu button:hover,.mehrmenu button:active{background:color-mix(in srgb,var(--akzent) 16%,transparent)}
+.mehrmenu button span{font-size:20px;width:26px;text-align:center}.mehrmenu button small{display:block;font-weight:400;font-size:12px;color:var(--leise)}
+body.pc .mehrmenu{left:236px;right:auto;bottom:96px}
+@keyframes mmauf{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1027,7 +1035,18 @@ function jahresEditor(J) {
   });
   return h + '<button class="knopf" type="button" data-a="jsave">Alle speichern</button></div>';
 }
-function jahresPlan(o) { var J = jahresDaten(o); return '<div class="c12">' + jahresHero(J) + '</div><div class="c12">' + jahresChart(J) + '</div><div class="c12">' + jahresEditor(J) + '</div>'; }
+function jahresPlan(o) { var J = jahresDaten(o); return '<div class="c12">' + jahresHero(J) + '</div><div class="c12">' + jahresChart(J) + '</div><div class="c12"><button class="knopf grau" type="button" data-t="monate">📅 Monat für Monat eintragen ›</button></div>'; }
+
+
+// ---- Extra-Seite "Monat für Monat" (aus dem Mehr-Menü) ----------------------------------------------
+function viewMonate() {
+  var alt = ueberModus; ueberModus = 'jahr'; var o = ueberInfo(); ueberModus = alt;
+  var J = jahresDaten(o);
+  var kopf = '<div class="monatskopf"><button class="pfeil" type="button" data-a="jgo" data-i="' + esc(o.zurueck) + '"' + (o.zurueck ? '' : ' disabled') + '>◀</button>' +
+    '<span><b>' + esc(o.titel) + '</b><br><span class="klein">Monat für Monat · ' + o.badge + '</span></span>' +
+    '<button class="pfeil" type="button" data-a="jgo" data-i="' + esc(o.vor) + '"' + (o.vor ? '' : ' disabled') + '>▶</button></div>';
+  return kopf + jahresEditor(J) + '<button class="klein-knopf" type="button" data-t="ueberblick" style="margin-top:12px">📊 Zum Jahresüberblick ›</button>';
+}
 
 // ---- Überblick (Monat / Jahr) ----------------------------------------------------------------
 function jahrKeys(h) {
@@ -1442,12 +1461,12 @@ function zeige() {
   function nb(t, name) {
     return '<button type="button" data-t="' + t + '" class="' + (t === tab ? 'aktiv' : '') + '"><svg viewBox="0 0 24 24">' + IK[t] + '</svg>' + name + '</button>';
   }
-  el('ptitel').textContent = { uebersicht: 'Übersicht', ueberblick: 'Überblick', liste: 'Alle Ausgaben', einst: 'Mehr' }[tab];
+  el('ptitel').textContent = { uebersicht: 'Übersicht', ueberblick: 'Überblick', liste: 'Alle Ausgaben', einst: 'Mehr', monate: 'Monat für Monat' }[tab];
   el('nav').innerHTML = '<div class="navlogo">Mein <span>Budget</span></div>' + nb('uebersicht', 'Übersicht') + nb('ueberblick', 'Überblick') +
     '<button type="button" class="fab" data-a="neu" aria-label="Neue Ausgabe"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="fabtext">Neue Ausgabe</span></button>' +
-    nb('liste', 'Liste') + nb('einst', 'Mehr') +
+    nb('liste', 'Liste') + '<button type="button" data-a="mehr" class="' + (tab === 'einst' || tab === 'monate' ? 'aktiv' : '') + '"><svg viewBox="0 0 24 24">' + IK.einst + '</svg>Mehr</button>' +
     '<div class="navhint"><kbd>N</kbd> Neue Ausgabe<br><kbd>1</kbd> – <kbd>4</kbd> Bereiche wechseln<br><kbd>/</kbd> Liste durchsuchen<br><kbd>Esc</kbd> Schließen</div>';
-  var v = { uebersicht: viewUebersicht, ueberblick: viewUeberblick, liste: viewListe, einst: viewEinst };
+  var v = { uebersicht: viewUebersicht, ueberblick: viewUeberblick, liste: viewListe, einst: viewEinst, monate: viewMonate };
   el('inhalt').innerHTML = v[tab]();
   ids.forEach(function (i) { var x = el(i); if (x && vals[i] !== undefined) { x.value = vals[i]; } });
   if (fid && el(fid)) { el(fid).focus(); if (ss !== null) { try { el(fid).setSelectionRange(ss, ss); } catch (e) { /* Datumsfeld */ } } }
@@ -1510,6 +1529,17 @@ function aktion(a, i) {
     aendern({ op: 'konto', k: { stand: st, abzug: ab, datum: heute() } });
     zeige(); toast('✔ Abgeglichen'); return;
   }
+  if (a === 'mehr') {
+    var mn = el('mehrmenu');
+    if (!mn) {
+      mn = document.createElement('div'); mn.id = 'mehrmenu'; mn.className = 'mehrmenu'; mn.hidden = true;
+      mn.innerHTML = '<button type="button" data-t="einst"><span>⚙️</span><div>Einstellungen<small>Budget, Fixkosten, Konto, Design</small></div></button>' +
+        '<button type="button" data-t="monate"><span>📅</span><div>Monat für Monat<small>Verfügbar &amp; Kontostand je Monat</small></div></button>';
+      document.body.appendChild(mn);
+    }
+    mn.hidden = !mn.hidden; return;
+  }
+  if (a === 'jgo') { if (i) { jahr = i; zeige(); window.scrollTo(0, 0); } return; }
   if (a === 'jkonto') {
     var kk = daten.hauptkonto, fld = document.querySelector('[data-jk="' + i + '"]');
     if (kk && fld) { fld.value = zahlSchoen(Number(kk.stand) - (Number(kk.abzug) || 0)); toast('Übernommen – unten „Alle speichern“'); }
@@ -1589,6 +1619,8 @@ function aktion(a, i) {
 
 document.addEventListener('click', function (e) {
   if (e.target && e.target.id === 'sheet') { schliesseSheet(); return; }
+  var mm = el('mehrmenu'), mehrKnopf = e.target.closest ? e.target.closest('[data-a="mehr"]') : null;
+  if (mm && !mm.hidden && !mehrKnopf) { mm.hidden = true; }
   var b = e.target.closest ? e.target.closest('[data-t],[data-a]') : e.target;
   if (!b) { return; }
   tick();
