@@ -76,13 +76,16 @@ nav .plus{width:58px;height:58px;border-radius:50%;background:var(--ac);color:va
 .rowt{cursor:pointer}
 .th{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.th button{border:1.5px solid var(--ln);background:var(--s2);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;color:var(--tx)}.th button.on{border-color:var(--tx)}.th i{display:block;height:28px;border-radius:10px;margin-bottom:4px}.th b{font-size:14px}.th span{font-size:12px;color:var(--mu)}
 /* ---- Kachel-Design nach Spezifikation ---- */
-:root{--bg:#0e0e11;--tx:#f4f1ea;--mu:#d6d1c6;--s1:var(--c1);--s2:var(--c2);--ln:rgba(255,255,255,.14);--on:#101216;--c2:#36465a;--c1:#26303a;--ac:#8fb0d6}
+nav{grid-template-columns:1fr 1fr 70px 1fr 1fr;align-items:center;padding:8px 6px}
+nav .plus{display:flex;align-items:center;justify-content:center;width:54px;height:54px;padding:0;margin:0 auto;border-radius:50%;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 35%,transparent)}
+nav .plus svg{width:26px;height:26px;stroke-width:2.6;stroke:var(--on)}
+:root{--bg:#0e0e11;--tx:#f4f1ea;--mu:#d6d1c6;--d2:color-mix(in srgb,var(--c2) 64%,#000);--d1:color-mix(in srgb,var(--c1) 60%,#000);--s1:var(--d1);--s2:var(--d2);--ln:rgba(255,255,255,.14);--on:#101216;--c2:#36465a;--c1:#26303a;--ac:#8fb0d6}
 html,body{background:#0e0e11}
 header{background:#0e0e11}
 h1{color:#d4b97a}
-.hero,.tile,.tile:nth-child(even),.card,.chip{background:radial-gradient(circle at 0% 0%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 60%),linear-gradient(135deg,var(--c2) 0%,var(--c1) 100%);border:0;color:var(--tx)}
+.hero,.tile,.tile:nth-child(even),.card,.chip{background:radial-gradient(circle at 0% 0%,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 60%),linear-gradient(135deg,var(--d2) 0%,var(--d1) 100%);border:0;color:var(--tx)}
 [data-s=inset] .hero,[data-s=inset] .tile,[data-s=inset] .card,[data-s=inset] .chip{box-shadow:inset 3px 3px 8px rgba(0,0,0,.55),inset -2px -2px 6px rgba(255,255,255,.05);border-radius:16px}
-[data-s=d3] .hero,[data-s=d3] .tile,[data-s=d3] .card,[data-s=d3] .chip{box-shadow:0 4px 0 var(--c1),0 10px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);border-radius:16px}
+[data-s=d3] .hero,[data-s=d3] .tile,[data-s=d3] .card,[data-s=d3] .chip{box-shadow:0 4px 0 var(--d1),0 10px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);border-radius:16px}
 [data-s=flat] .hero,[data-s=flat] .tile,[data-s=flat] .card,[data-s=flat] .chip{box-shadow:none;border-radius:14px}
 .view{gap:14px}.g2{gap:12px}
 input[type=text],input[type=date],select{width:100%;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.2);color:var(--tx);border-radius:12px;padding:11px 12px;margin:4px 0 10px;color-scheme:dark;font:inherit}
@@ -108,7 +111,7 @@ input[type=text]:focus,input[type=date]:focus,select:focus{outline:0;border-colo
 <nav>
  <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Heute</button>
  <button data-t="list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Verlauf</button>
- <button class="plus" onclick="openSheet()" aria-label="Neue Ausgabe">+</button>
+ <button class="plus" onclick="openSheet()" aria-label="Neue Ausgabe"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
  <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Auswertung</button>
  <button data-t="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Einstellungen</button>
 </nav>
@@ -124,7 +127,7 @@ input[type=text]:focus,input[type=date]:focus,select:focus{outline:0;border-colo
 </div></div>
 
 <script>
-const PALS={taube:{n:'Taubenblau',c:['#36465a','#26303a'],a:'#8fb0d6'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},mauve:{n:'Mauve',c:['#443a4d','#2f2734'],a:'#c6aad6'},schiefer:{n:'Schiefer-Lila',c:['#3a3950','#272633'],a:'#a9a7e3'},rubin:{n:'Rubin-Grau',c:['#3f2730','#2a1a1f'],a:'#dc8fa0'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
+const PALS={taube:{n:'Taubenblau',c:['#36465a','#26303a'],a:'#8fb0d6'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},mauve:{n:'Mauve',c:['#443a4d','#2f2734'],a:'#c6aad6'},schiefer:{n:'Schiefer-Lila',c:['#3a3950','#272633'],a:'#a9a7e3'},rubin:{n:'Rubin-Grau',c:['#3f2730','#2a1a1f'],a:'#dc8fa0'},saphir:{n:'Saphirblau',c:['#274778','#172a4b'],a:'#7aaae8'},graphit:{n:'Graphit',c:['#44464c','#2b2c30'],a:'#bfc2cc'},amethyst:{n:'Amethyst',c:['#52347a','#33204a'],a:'#b896ea'},bronze:{n:'Bronze',c:['#66543a','#40332a'],a:'#cfb98f'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
 function applyDesign(){const p=PALS[S.farbe],r=document.documentElement;r.style.setProperty('--c2',p.c[0]);r.style.setProperty('--c1',p.c[1]);r.style.setProperty('--ac',p.a);r.dataset.s=S.stil}
 function setDesign(k,v){S[k]=v;save();applyDesign()}
 const K='mb2',CATS={Essen:'#6ee7b7',Tabak:'#b8a2ff','Getränke':'#60c8ff',Kosmetik:'#ff9ec7',Geschenke:'#ff7b8c',Sonstiges:'#a3b1c6'};
