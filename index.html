@@ -95,6 +95,30 @@ input[type=text]:focus,input[type=date]:focus,select:focus{outline:0;border-colo
 @media(min-width:900px){body{max-width:1040px}#v-home.on,#v-stats.on{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#v-home .hero,#v-home .g2,.mn{grid-column:1/-1}.g2{grid-template-columns:repeat(4,1fr)}#v-list,#v-set{max-width:640px;margin:0 auto;width:100%}nav{width:min(640px,calc(100% - 28px))}}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .empty{color:var(--mu);text-align:center;padding:18px 0}
+
+.hk .hl{font-size:14px}.hk .hs{font-size:13px;opacity:.9}
+.hf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:13px;margin-top:6px;opacity:.95}
+.hk .big{color:#ff9b9b}
+.hk.bl b{color:#8fd3ff}.hk.gr b{color:#6ee7b7}.hk b.neg{color:var(--bad)}
+.tile small.pos{color:var(--ok)}
+
+.hero3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero3 .hk.hero{grid-column:1/-1}
+.mid,.low,.rt{display:flex;flex-direction:column;gap:12px}
+.hero3 .tile b{font-size:clamp(20px,6.4vw,28px)}
+.hk b.neg{color:var(--bad)}
+@media(min-width:900px){#v-home>*{grid-column:1/-1}}
+
+/* v5: Kacheln wie am PC, nur etwas heller */
+html,body{background:#191921}
+header{background:#191921}
+nav{background:#262631}
+html[data-s] .hero,html[data-s] .tile,html[data-s] .card{background:#23232e;border:1px solid rgba(255,255,255,.11);box-shadow:none;border-radius:16px;color:var(--tx)}
+html[data-s] .chip{background:#2c2c38;border:1px solid rgba(255,255,255,.1);box-shadow:none;border-radius:12px}
+.donut div,.sheet>div{background:#23232e}
+
+/* v6: Farbwahl färbt die Umrandung dezent */
+html[data-s] .hero,html[data-s] .tile,html[data-s] .card,html[data-s] .hk,html[data-s] .chip,html[data-s] .tile:first-child{border-color:color-mix(in srgb,var(--ac) 38%,transparent)}
 </style>
 </head>
 <body>
@@ -200,37 +224,38 @@ function pm(k){const p=S.per&&S.per[k];return p&&p.summen?sum(Object.values(p.su
 function catsM(ex,key){const k={};ex.forEach(x=>k[x.k]=(k[x.k]||0)+x.b);const p=S.per&&S.per[key];if(p&&p.summen)Object.keys(p.summen).forEach(a=>k[a]=(k[a]||0)+p.summen[a]);return Object.entries(k).sort((a,b)=>b[1]-a[1])}
 
 /* ---------- Heute ---------- */
+const PCV=0;
 function home(){
  const h=today(),c=calc(h);
  const fo=c.due.filter(f=>h<f.d).sort((a,b)=>a.d<b.d?-1:1),fs=sum(fo,f=>f.b),nach=c.rest-fs;
  const zo=c.zus.filter(z=>z.d>h).sort((a,b)=>a.d<b.d?-1:1),zs=sum(zo,z=>z.b),dd=d=>Math.round((dt(d)-dt(h))/864e5);
  const sl=(t,v,k)=>'<div class="sl"><span>'+t+'</span><b class="'+k+'">'+eur(v)+'</b></div>';
+ const H=PCV?110:88;
+ const zin=sum(c.zus.filter(z=>z.d<=h),z=>z.b),ges=nach+zs;
  let fc='<div class="card cc fx"><h2>📶 Fixkosten, die noch kommen<small>'+(fo.length?eur(fs):'')+'</small></h2>';
- fc+=fo.length?'<div class="row"><div>Noch übrig jetzt</div><b>'+eur(c.rest)+'</b></div>'+fo.map(f=>'<div class="row"><div>'+esc(f.n)+'<br><span class="mu">wird am '+kd(f.d)+' abgebucht</span></div><b class="neg">−'+eur(f.b)+'</b></div>').join('')+sl('Nach Abzug',nach,nach<0?'neg':''):'<div class="empty">Alle Fixkosten sind schon abgebucht.</div>';
+ fc+=fo.length?fo.map(f=>'<div class="row"><div>'+esc(f.n)+'<br><span class="mu">wird am '+kd(f.d)+' abgebucht</span></div><b class="neg">−'+eur(f.b)+'</b></div>').join(''):'<div class="empty">Alle Fixkosten sind schon abgebucht.</div>';
  fc+='</div>';
  let zc='<div class="card cc zs"><h2>💰 Zusätzliches Geld<small>'+(zo.length?'+'+eur(zs):'')+'</small></h2>';
- zc+=zo.length?'<div class="row"><div>Nach Abzug der Fixkosten</div><b>'+eur(nach)+'</b></div>'+zo.map(z=>'<div class="row"><div>'+esc(z.n||'Zusatz-Budget')+'<br><span class="mu">ab '+kd(z.d)+' · in '+dd(z.d)+(dd(z.d)===1?' Tag':' Tagen')+'</span></div><b class="pos">+'+eur(z.b)+'</b></div>').join('')+sl('Dann insgesamt',nach+zs,'pos'):'<div class="empty">Nichts geplant. Unter Einstellungen kannst du Geldeingänge eintragen.</div>';
+ zc+=zo.length?zo.map(z=>'<div class="row"><div>'+esc(z.n||'Zusatz-Budget')+'<br><span class="mu">ab '+kd(z.d)+' · in '+dd(z.d)+(dd(z.d)===1?' Tag':' Tagen')+'</span></div><b class="pos">+'+eur(z.b)+'</b></div>').join(''):'<div class="empty">Nichts geplant. Unter Einstellungen kannst du Geldeingänge eintragen.</div>';
  zc+='</div>';
  const ws=add(h,-((dt(h).getDay()+6)%7)),days=[];
  for(let i=0;i<7;i++){const d=add(ws,i);if(!free(d))days.push({d,n:'MoDiMiDoFrSaSo'.substr(((dt(d).getDay()+6)%7)*2,2),s:sum(S.ex.filter(x=>x.d===d&&!x.e),x=>x.b)})}
  const mx=Math.max(c.proTag,1,...days.map(x=>x.s));
- const wb=days.map(x=>'<div style="'+(x.d===h?'color:var(--tx);font-weight:700':'')+'">'+(x.s?Math.round(x.s):'')+'<i class="'+(x.s>c.proTag+.004?'o':'')+'" style="height:'+(x.s/mx*88)+'px"></i>'+x.n+'</div>').join('');
+ const wb=days.map(x=>'<div style="'+(x.d===h?'color:var(--tx);font-weight:700':'')+'">'+(x.s?Math.round(x.s):'')+'<i class="'+(x.s>c.proTag+.004?'o':'')+'" style="height:'+(x.s/mx*H)+'px"></i>'+x.n+'</div>').join('');
  const top=byCat(c.ex)[0],e=c.ende;
  let ins='<div class="row"><span>'+(e<0?'⚠️':'✅')+'</span><div>Im jetzigen Tempo '+(e<0?'fehlen dir am Monatsende etwa <b class="neg">'+eur(-e)+'</b>.':'bleiben dir am Monatsende etwa <b class="pos">'+eur(e)+'</b> auf dem Konto.')+'</div></div>';
  if(top)ins+='<div class="row"><span>🏆</span><div><b>'+esc(top[0])+'</b> ist dein größter Posten: '+eur(top[1])+' ('+Math.round(top[1]/c.aus*100)+' %)</div></div>';
- const T=(i,t,v,k,sm)=>'<div class="tile"><span>'+t+'</span><b class="'+cls(k).trim()+'">'+eur(v)+'</b><small>'+sm+'</small></div>',mon=add(h,1),wk2=wd(mon,add(mon,6)<c.pe?add(mon,6):c.pe);
+ const zp=zin>0.004?'<small class="pos">+ '+eur(zin)+' Zusatzgeld</small>':'';
+ const T=(t,v,sm,x)=>'<div class="tile"><span>'+t+'</span><b class="'+cls(v).trim()+'">'+eur(v)+'</b><small>'+sm+'</small>'+(x||'')+'</div>',mon=add(h,1),wk2=wd(mon,add(mon,6)<c.pe?add(mon,6):c.pe);
  const pm=c.verf>0?Math.min(100,c.aus/c.verf*100):0,kal=Math.round((dt(c.pe)-dt(h))/864e5)+1;
- $('#v-home').innerHTML=
- '<div class="hero"><div style="opacity:.9">Noch übrig diesen Monat</div><div class="big'+cls(c.rest)+'">'+eur(c.rest)+'</div>'+
- '<div style="opacity:.9">von '+eur(c.verf)+' · noch '+kal+' Tage</div>'+(c.offen>0.004?'<div style="font-size:13px;margin-top:2px;opacity:.95">inkl. '+eur(c.offen)+' Fixkosten, die noch kommen</div>':'')+
- '<div class="bar"><i style="width:'+pm+'%"></i></div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:13px;margin-top:6px;opacity:.95"><span>Ausgegeben '+eur(c.aus)+'</span><span>'+kd(c.ps)+' – '+kd(c.pe)+'</span></div></div>'+
- '<div class="g2">'+
- T(0,c.fr?'Morgen frei':'Heute frei',c.fr?c.proTag:c.heute,c.fr?c.proTag:c.heute,c.fr?'heute ist Sonntag, Läden zu':'von '+eur(c.proTag)+' Tagesbudget')+
- T(1,'Wochenbudget',c.fr?c.proTag*wk2:c.woche,c.fr?c.proTag*wk2:c.woche,c.fr?'ab Montag, für die nächste Woche':'noch frei bis Sonntag')+
- T(2,'Heute ausgegeben',c.heuteAus,0,'im Tagesbudget')+
- T(3,'In diesem Monat',c.aus,0,'ausgegeben, mit einmaligen Posten')+'</div>'+fc+zc+
- '<div class="card"><h2>Diese Woche<small>Strich = Tagesbudget</small></h2><div class="week"><u style="bottom:'+(c.proTag/mx*88+16)+'px"></u>'+wb+'</div></div>'+
- '<div class="card cc in"><h2>Einblicke</h2>'+ins+'</div>';
+ const h1='<div class="hk hero"><div class="hl">Noch übrig diesen Monat</div><div class="big'+cls(c.rest)+'">'+eur(c.rest)+'</div><div class="hs">Stand ohne Abzug der Fixkosten, ohne neues Geld</div><div class="hs">von '+eur(c.verf)+' · noch '+kal+' Tage</div><div class="bar"><i style="width:'+pm+'%"></i></div><div class="hf"><span>Ausgegeben '+eur(c.aus)+'</span><span>'+kd(c.ps)+' – '+kd(c.pe)+'</span></div></div>';
+ const h2='<div class="hk tile bl"><span>Nach Abzug der Fixkosten</span><b class="bn'+cls(nach)+'">'+eur(nach)+'</b><small>'+(fo.length?'− '+eur(fs)+' Fixkosten':'Fixkosten abgebucht')+'</small></div>';
+ const h3='<div class="hk tile gr"><span>Insgesamt verfügbar diesen Monat</span><b class="bn'+cls(ges)+'">'+eur(ges)+'</b><small>'+'abhängig von Fixkosten & Zusatzgeld</small></div>';
+ const tiles=T(c.fr?'Morgen zum Ausgeben':'Zum Ausgeben heute',c.fr?c.proTag:c.heute,c.fr?'heute ist Sonntag, Läden zu':'von '+eur(c.proTag)+' Tagesbudget',zp)+
+  T('Wochenbudget',c.fr?c.proTag*wk2:c.woche,(c.fr?'ab Montag':'bis Sonntag')+' · Basis '+eur(S.b),zp)+
+  T('Heute ausgegeben',c.heuteAus,'im Tagesbudget')+T('In diesem Monat',c.aus,'ausgegeben, mit einmaligen Posten');
+ const wkc='<div class="card wk"><h2>Diese Woche<small>Strich = Tagesbudget</small></h2><div class="week"><u style="bottom:'+(c.proTag/mx*H+16)+'px"></u>'+wb+'</div></div>';
+ $('#v-home').innerHTML='<div class="hero3">'+h1+h2+h3+'</div><div class="mid"><div class="g2">'+tiles+'</div><div class="rt">'+fc+zc+'</div></div><div class="low">'+wkc+'<div class="card cc in"><h2>Einblicke</h2>'+ins+'</div></div>';
 }
 
 /* ---------- Verlauf ---------- */
@@ -268,12 +293,12 @@ function stats(){
  const pg=c.planTag*wd(c.ps,h),diff=c.ausPlan-pg,lp=pts[pts.length-1]||[12,124],ln=pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
  let grid='';for(let i=0;i<=4;i++){const yy=124-i*28;grid+='<line x1="12" x2="312" y1="'+yy+'" y2="'+yy+'" stroke="var(--ln)" stroke-width="1"'+(i?' stroke-dasharray="2 4"':'')+'/>'+(i?'<text x="14" y="'+(yy-3)+'" font-size="8" fill="var(--mu)">'+Math.round(mxv*i/4)+' €</text>':'')}
  let xl='';[1,Math.round(N/4),Math.round(N/2),Math.round(N*3/4),N].forEach(i=>xl+='<text x="'+X(i).toFixed(1)+'" y="140" font-size="9" fill="var(--mu)" text-anchor="middle">'+i+'.</text>');
- g+='<div class="card"><h2>Verlauf im Monat<small>Tagesbudget</small></h2><div class="lg"><span><i style="background:var(--ac)"></i>Ausgegeben</span><span><i style="border-top:2px dashed var(--mu);height:0;background:none"></i>Plan</span></div>'+
-  '<svg viewBox="0 0 324 146" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:0"/></linearGradient></defs>'+grid+xl+
+ g+='<div class="card"><h2>Verlauf im Monat<small>Tagesbudget</small></h2><div class="lg"><span><i style="background:#4ade80"></i>Ausgegeben</span><span><i style="border-top:2px dashed var(--mu);height:0;background:none"></i>Plan</span></div>'+
+  '<svg viewBox="0 0 324 146" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#4ade80;stop-opacity:.45"/><stop offset="1" style="stop-color:#4ade80;stop-opacity:0"/></linearGradient></defs>'+grid+xl+
   '<polyline points="'+pl.join(' ')+'" fill="none" stroke="var(--mu)" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>'+
-  (pts.length?(vm===cur()?'<line x1="'+lp[0].toFixed(1)+'" x2="'+lp[0].toFixed(1)+'" y1="12" y2="124" stroke="var(--ac)" stroke-opacity=".35" stroke-dasharray="3 3"/>':'')+
-  '<path d="M'+pts[0][0].toFixed(1)+',124 L'+ln+' L'+lp[0].toFixed(1)+',124 Z" fill="url(#ag)"/><polyline points="'+ln+'" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
-  '<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="9" fill="var(--ac)" fill-opacity=".22"/><circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="4.5" fill="var(--ac)" stroke="var(--s1)" stroke-width="2"/>':'')+'</svg>'+
+  (pts.length?(vm===cur()?'<line x1="'+lp[0].toFixed(1)+'" x2="'+lp[0].toFixed(1)+'" y1="12" y2="124" stroke="#4ade80" stroke-opacity=".35" stroke-dasharray="3 3"/>':'')+
+  '<path d="M'+pts[0][0].toFixed(1)+',124 L'+ln+' L'+lp[0].toFixed(1)+',124 Z" fill="url(#ag)"/><polyline points="'+ln+'" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="9" fill="#4ade80" fill-opacity=".22"/><circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="4.5" fill="#4ade80" stroke="var(--s1)" stroke-width="2"/>':'')+'</svg>'+
   '<div class="chips" style="margin-top:12px"><div class="chip"><span>Im Tagesbudget</span><b>'+eur(c.ausPlan)+'</b></div><div class="chip"><span>Plan bis heute</span><b>'+eur(pg)+'</b></div><div class="chip"><span>'+(diff>0?'Drüber':'Drunter')+'</span><b class="'+(diff>0?'neg':'pos')+'">'+eur(Math.abs(diff))+'</b></div></div>'+
   '<div class="mu" style="margin-top:10px">Einmalige Posten zählen hier nicht mit.</div></div>';
  const y=vm.slice(0,4),ms=[];for(let i=1;i<=12;i++)ms.push(sum(S.ex.filter(x=>x.d.slice(0,7)===y+'-'+p2(i)),x=>x.b)+pm(y+'-'+p2(i)));
@@ -322,7 +347,7 @@ function sets(){
  '<div class="card"><h2>Fixkosten<small>'+eur(sum(S.fix,x=>x.b))+'</small></h2>'+f+'<div class="g3" style="margin-top:8px"><input type="text" id="fn" placeholder="Name"><input type="text" inputmode="decimal" id="fb" placeholder="€"><input type="text" inputmode="numeric" id="ft" placeholder="Tag"></div><button class="btn g" onclick="addFix()">Fixkosten hinzufügen</button></div>'+
  '<div class="card"><h2>Zusätzliches Geld</h2><div class="mu" style="margin-bottom:6px">Zählt erst ab dem Tag, an dem es eingeht.</div>'+z+'<div class="g3" style="margin-top:8px;grid-template-columns:1.3fr 1fr 1fr"><input type="date" id="zd" value="'+h+'"><input type="text" inputmode="decimal" id="zb" placeholder="€"><input type="text" id="zn" placeholder="Notiz"></div><button class="btn g" onclick="addZus()">Hinzufügen</button></div>'+
  '<div class="card"><h2>Konto abgleichen</h2><label>Kontostand laut Bank (€)</label><input type="text" inputmode="decimal" id="ks" value="'+(S.kt?String(k.s).replace('.',','):'')+'"><label>Noch nicht abgebucht (€)</label><input type="text" inputmode="decimal" id="ka" value="'+(S.kt&&k.a?String(k.a).replace('.',','):'')+'"><button class="btn" onclick="op({op:\'konto\',k:{stand:num($(\'#ks\').value),abzug:num($(\'#ka\').value),datum:today()}});sets()">Abgleichen</button>'+(S.kt?'<div class="mu" style="margin:8px 0">Stand vom '+kd(k.d)+'. Nach neuen Ausgaben bitte neu abgleichen.</div>':'')+kr+'</div>'+
- '<div class="card"><h2>Design</h2><label for="dst">Kachelstil</label><select id="dst" onchange="setDesign(\'stil\',this.value)">'+Object.keys(STILE).map(k=>'<option value="'+k+'"'+(S.stil===k?' selected':'')+'>'+STILE[k]+'</option>').join('')+'</select><label for="dfa">Farbe</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select><div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
+ '<div class="card"><h2>Design</h2><label for="dfa">Farbe der Umrandung</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select><div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
  '<div class="card"><h2>PC-Server</h2><div class="mu" style="margin-bottom:6px">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App woanders, trag hier die Adresse deines PCs ein.</div><input type="text" id="srv" value="'+esc(server)+'" placeholder="https://…"><button class="btn g" onclick="setSrv()">Adresse speichern</button></div>'+
  '<div class="card"><h2>Sicherung</h2><button class="btn g" onclick="expo()">Daten als Datei speichern</button><input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)"><button class="btn g" style="margin-top:8px" onclick="$(\'#imp\').click()">Sicherung laden</button><div class="mu" style="margin-top:8px">Die Daten liegen nur in diesem Browser auf diesem Gerät.</div></div>'+
  '<div class="card"><h2>So liest du die Kacheln</h2><div class="mu" style="line-height:1.55;font-size:14px"><b style="color:var(--tx)">Noch übrig diesen Monat:</b> dein Kontostand heute. Fixkosten wie WLAN sind noch drin, bis sie abgebucht werden.<br><b style="color:var(--tx)">Heute frei:</b> was du heute noch ausgeben darfst. Gibst du mehr aus, sinkt es an den Folgetagen.<br><b style="color:var(--tx)">Wochenbudget:</b> was bis Sonntag noch frei ist.<br><b style="color:var(--tx)">Heute ausgegeben:</b> deine Ausgaben von heute im Tagesbudget.<br><b style="color:var(--tx)">In diesem Monat ausgegeben:</b> alles, auch einmalige Posten.<br><b style="color:var(--tx)">Einmalig:</b> Posten wie ein Geschenk. Sie senken den Kontostand, aber nicht das Tagesbudget.</div></div>';
