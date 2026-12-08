@@ -126,15 +126,15 @@ html[data-s] .hero,html[data-s] .tile,html[data-s] .card,html[data-s] .hk,html[d
 .hsec{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:14px}.hsec.first{border-top:0;padding-top:0;margin-top:0}
 .hsec span{font-size:14px;font-weight:600}.hsec small{font-size:12px;opacity:.85;text-align:right}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dd{font-style:normal;font-weight:700;font-size:13px}
 .hsec b{align-self:center;text-align:center;font-size:clamp(32px,10.5vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hsec.rd b:not(.neg){color:#d49a9a}.hsec.bl b:not(.neg){color:#9ab9d1}.hsec.gr b:not(.neg){color:#8fbfa8}.hsec b.neg{color:#d98a95}
+.hsec.rd b:not(.neg){color:var(--nr,#d49a9a)}.hsec.bl b:not(.neg){color:var(--nb,#9ab9d1)}.hsec.gr b:not(.neg){color:var(--ng,#8fbfa8)}.hsec b.neg{color:var(--nbad,#d98a95)}
 .hero .bar{margin-top:16px}.hf{margin-top:14px}
 .tday{padding:6px 16px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}
 .trow:first-child{border-top:0}
 .trow>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .trow span{font-size:14px;color:var(--mu)}.trow small{font-size:12px;color:var(--mu)}.trow small.pos{color:var(--ok)}
-.trow b{color:#c9c4ba;font-size:clamp(24px,8vw,32px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.trow b.neg{color:#d98a95}.trow b.pos{color:#8fbfa8}
+.trow b{color:var(--nt,#c9c4ba);font-size:clamp(24px,8vw,32px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trow b.neg{color:var(--nbad,#d98a95)}.trow b.pos{color:var(--ng,#8fbfa8)}
 .vt{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 .vt .donut{width:104px;height:104px;margin:0;flex:none}.vt .donut div{width:66px;height:66px;font-size:12px}
 .vt>div:last-child{flex:1;min-width:0}
@@ -193,16 +193,24 @@ html[data-r=rund] .pal{--pr:24px}
 </div></div>
 
 <script>
-const PALS={taube:{n:'Taubenblau',c:['#36465a','#26303a'],a:'#8fb0d6'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},mauve:{n:'Mauve',c:['#443a4d','#2f2734'],a:'#c6aad6'},schiefer:{n:'Schiefer-Lila',c:['#3a3950','#272633'],a:'#a9a7e3'},rubin:{n:'Rubin-Grau',c:['#3f2730','#2a1a1f'],a:'#dc8fa0'},saphir:{n:'Saphirblau',c:['#274778','#172a4b'],a:'#7aaae8'},graphit:{n:'Graphit',c:['#44464c','#2b2c30'],a:'#bfc2cc'},amethyst:{n:'Amethyst',c:['#52347a','#33204a'],a:'#b896ea'},bronze:{n:'Bronze',c:['#66543a','#40332a'],a:'#cfb98f'},violett:{n:'Violett',c:['#4a3b78','#2e2349'],a:'#a99cf0'},indigo:{n:'Indigo',c:['#3a3f7a','#242850'],a:'#8f9bf0'},orchidee:{n:'Orchidee',c:['#5e3a6e','#3b2347'],a:'#d49be8'},beere:{n:'Beere',c:['#6a2f58','#431f38'],a:'#e58fc6'},pflaume:{n:'Pflaume',c:['#51304a','#341f31'],a:'#d89ac8'},weinrot:{n:'Weinrot',c:['#6a2a3a','#431b26'],a:'#f08a9f'},daemmerung:{n:'Dämmerung',c:['#473a7a','#1f3340'],a:'#a9a0f0'},beerenblau:{n:'Beerenblau',c:['#5a3478','#26305a'],a:'#c19af0'},nachtblau:{n:'Nachtblau',c:['#2c3a63','#1b2442'],a:'#9aa8e8'},petrol:{n:'Petrol',c:['#275a62','#183a40'],a:'#7fd0d8'},tanne:{n:'Tannengrün',c:['#2f5a49','#1e3a30'],a:'#7fd1ac'},salbei:{n:'Salbei',c:['#46594a','#2d3a31'],a:'#b3d1b6'},terrakotta:{n:'Terrakotta',c:['#6b4034','#442a22'],a:'#eba58f'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
+const PALS={petrol:{n:'Petrol',c:['#275a62','#183a40'],a:'#7fd0d8'},lagune:{n:'Lagune',c:['#25605a','#163a36'],a:'#7fe0cc'},salbei:{n:'Salbei',c:['#46594a','#2d3a31'],a:'#b3d1b6'},moos:{n:'Moos',c:['#47543a','#2b3325'],a:'#c4d69c'},flasche:{n:'Flaschengrün',c:['#284a3e','#172e27'],a:'#8fd9b8'},pflaume:{n:'Pflaume',c:['#51304a','#341f31'],a:'#d89ac8'},aubergine:{n:'Aubergine',c:['#4a2f55','#2f1d38'],a:'#d0a0e0'},rauchviolett:{n:'Rauchviolett',c:['#4b4160','#2f2940'],a:'#c4b2e6'},violett:{n:'Violett',c:['#4a3b78','#2e2349'],a:'#a99cf0'},orchidee:{n:'Orchidee',c:['#5e3a6e','#3b2347'],a:'#d49be8'},beere:{n:'Beere',c:['#6a2f58','#431f38'],a:'#e58fc6'},weinrot:{n:'Weinrot',c:['#6a2a3a','#431b26'],a:'#f08a9f'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},petrolpflaume:{n:'Petrol + Pflaume',c:['#26585e','#3a2438'],a:'#7fd0d8'},waldbeere:{n:'Wald + Beere',c:['#2f5446','#3b2340'],a:'#9be0c0'},salbeiaubergine:{n:'Salbei + Aubergine',c:['#46594a','#32223a'],a:'#c0dcc3'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
 function designOpts(){const o=(M,cur)=>Object.keys(M).map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+M[k]+'</option>').join('');return '<label for="dks">Kachel-Stil</label><select id="dks" onchange="setDesign(\'kachel\',this.value)">'+o(KS,S.kachel||DEF.kachel)+'</select><label for="dkr">Ecken</label><select id="dkr" onchange="setDesign(\'ecken\',this.value)">'+o(ER,S.ecken||'std')+'</select>'}
-function applyDesign(){const p=PALS[S.farbe],r=document.documentElement;r.style.setProperty('--c2',p.c[0]);r.style.setProperty('--c1',p.c[1]);r.style.setProperty('--ac',p.a);r.dataset.s=S.stil;r.dataset.k=S.kachel||DEF.kachel;r.dataset.r=S.ecken||'std'}
+function hx(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function mixh(a,b,t){const x=hx(a),y=hx(b);return '#'+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,'0')).join('')}
+function lum(h){const c=hx(h).map(v=>v/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function readable(c,bg,min){let t=0,o=c;while(cr(o,bg)<min&&t<1){t+=.04;o=mixh(c,'#ffffff',t)}return o}
+function tone(p,k){const r=document.documentElement,base='#0b0b0f',tb=k==='schweb'?mixh(mixh(base,p.c[0],.44),'#ffffff',.04):k==='inset'?'#14141a':'#23232e';
+ const set=(n,c,m)=>r.style.setProperty(n,readable(c,tb,m));
+ set('--ng','#86c9a6',7.5);set('--nb','#8fb6dc',7.5);set('--nr','#dd9a9f',7.5);set('--nbad','#ee8b98',7);set('--nt','#cfc9be',9);set('--ok','#6ee7b7',7.5);set('--bad','#ff8a9a',7);set('--mu','#d6d1c6',9)}
+function applyDesign(){const p=PALS[S.farbe],r=document.documentElement;r.style.setProperty('--c2',p.c[0]);r.style.setProperty('--c1',p.c[1]);r.style.setProperty('--ac',p.a);r.dataset.s=S.stil;r.dataset.k=S.kachel||DEF.kachel;r.dataset.r=S.ecken||'std';tone(p,S.kachel||DEF.kachel)}
 function setDesign(k,v){S[k]=v;save();applyDesign()}
 const K='mb2',CATS={Essen:'#6ee7b7',Tabak:'#b8a2ff','Getränke':'#60c8ff',Kosmetik:'#ff9ec7',Geschenke:'#ff7b8c',Sonstiges:'#a3b1c6'};
 const TC=['#6ee7b7','#ffb454','#60c8ff','#b8a2ff'],PAL=['#6ee7b7','#ffb454','#60c8ff','#b8a2ff','#ff9ec7','#ff8a9a','#5eead4','#f4d35e'];
-const DEF={b:400,so:1,fix:[],zus:[],ex:[],kt:null,stil:'d3',farbe:'taube',kachel:'schweb',ecken:'eckig',tc:TC};const KS={rand:'Mit Umrandung',inset:'Eingedrückt',schweb:'Schwebend, ohne Rand'},ER={std:'Normal',rund:'Stark gerundet',eckig:'Eckig'};
+const DEF={b:400,so:1,fix:[],zus:[],ex:[],kt:null,stil:'d3',farbe:'petrol',kachel:'schweb',ecken:'eckig',tc:TC};const KS={rand:'Mit Umrandung',inset:'Eingedrückt',schweb:'Schwebend, ohne Rand'},ER={std:'Normal',rund:'Stark gerundet',eckig:'Eckig'};
 let Q=[];try{Q=JSON.parse(localStorage.getItem('mb2q'))||[]}catch(e){}
 let S=load(),tab='home',yv=new Date().getFullYear()+'',sel='Essen',st='',busy=0,tm=0,server=(localStorage.getItem('budget2_server')||'').replace(/\/+$/,'');
-function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)))}catch(e){o=Object.assign({},DEF)}if(!PALS[o.farbe])o.farbe='taube';if(!STILE[o.stil])o.stil='d3';return o}
+function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)))}catch(e){o=Object.assign({},DEF)}if(!PALS[o.farbe])o.farbe='petrol';if(!STILE[o.stil])o.stil='d3';return o}
 function save(){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('mb2q',JSON.stringify(Q))}catch(e){}}
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const dt=s=>new Date(s+'T12:00:00'),add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
