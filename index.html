@@ -119,6 +119,26 @@ html[data-s] .chip{background:#2c2c38;border:1px solid rgba(255,255,255,.1);box-
 
 /* v6: Farbwahl färbt die Umrandung dezent */
 html[data-s] .hero,html[data-s] .tile,html[data-s] .card,html[data-s] .hk,html[data-s] .chip,html[data-s] .tile:first-child{border-color:color-mix(in srgb,var(--ac) 38%,transparent)}
+
+/* v7: eine große Hauptkachel, Tageskachel */
+.hh{display:flex;justify-content:flex-end;align-items:baseline;gap:10px}
+.hd{font-size:14px;font-weight:700;white-space:nowrap;opacity:.95}
+.hsec{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:14px}.hsec.first{border-top:0;padding-top:0;margin-top:0}
+.hsec span{font-size:14px;font-weight:600}.hsec small{font-size:12px;opacity:.85;text-align:right}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dd{font-style:normal;font-weight:700;font-size:13px}
+.hsec b{align-self:center;text-align:center;font-size:clamp(32px,10.5vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hsec.rd b:not(.neg){color:#d49a9a}.hsec.bl b:not(.neg){color:#9ab9d1}.hsec.gr b:not(.neg){color:#8fbfa8}.hsec b.neg{color:#d98a95}
+.hero .bar{margin-top:16px}.hf{margin-top:14px}
+.tday{padding:6px 16px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}
+.trow:first-child{border-top:0}
+.trow>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.trow span{font-size:14px;color:var(--mu)}.trow small{font-size:12px;color:var(--mu)}.trow small.pos{color:var(--ok)}
+.trow b{color:#c9c4ba;font-size:clamp(24px,8vw,32px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trow b.neg{color:#d98a95}.trow b.pos{color:#8fbfa8}
+.vt{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.vt .donut{width:104px;height:104px;margin:0;flex:none}.vt .donut div{width:66px;height:66px;font-size:12px}
+.vt>div:last-child{flex:1;min-width:0}
+.vt .row{padding:6px 0}.vt .dot{width:28px;height:28px;font-size:12px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -248,14 +268,17 @@ function home(){
  const zp=zin>0.004?'<small class="pos">+ '+eur(zin)+' Zusatzgeld</small>':'';
  const T=(t,v,sm,x)=>'<div class="tile"><span>'+t+'</span><b class="'+cls(v).trim()+'">'+eur(v)+'</b><small>'+sm+'</small>'+(x||'')+'</div>',mon=add(h,1),wk2=wd(mon,add(mon,6)<c.pe?add(mon,6):c.pe);
  const pm=c.verf>0?Math.min(100,c.aus/c.verf*100):0,kal=Math.round((dt(c.pe)-dt(h))/864e5)+1;
- const h1='<div class="hk hero"><div class="hl">Noch übrig diesen Monat</div><div class="big'+cls(c.rest)+'">'+eur(c.rest)+'</div><div class="hs">Stand ohne Abzug der Fixkosten, ohne neues Geld</div><div class="hs">von '+eur(c.verf)+' · noch '+kal+' Tage</div><div class="bar"><i style="width:'+pm+'%"></i></div><div class="hf"><span>Ausgegeben '+eur(c.aus)+'</span><span>'+kd(c.ps)+' – '+kd(c.pe)+'</span></div></div>';
- const h2='<div class="hk tile bl"><span>Nach Abzug der Fixkosten</span><b class="bn'+cls(nach)+'">'+eur(nach)+'</b><small>'+(fo.length?'− '+eur(fs)+' Fixkosten':'Fixkosten abgebucht')+'</small></div>';
- const h3='<div class="hk tile gr"><span>Insgesamt verfügbar diesen Monat</span><b class="bn'+cls(ges)+'">'+eur(ges)+'</b><small>'+'abhängig von Fixkosten & Zusatzgeld</small></div>';
- const tiles=T(c.fr?'Morgen zum Ausgeben':'Zum Ausgeben heute',c.fr?c.proTag:c.heute,c.fr?'heute ist Sonntag, Läden zu':'von '+eur(c.proTag)+' Tagesbudget',zp)+
-  T('Wochenbudget',c.fr?c.proTag*wk2:c.woche,(c.fr?'ab Montag':'bis Sonntag')+' · Basis '+eur(S.b),zp)+
-  T('Heute ausgegeben',c.heuteAus,'im Tagesbudget')+T('In diesem Monat',c.aus,'ausgegeben, mit einmaligen Posten');
+ const R=(cl,t,i,v,k)=>'<div class="hsec '+cl+'"><div class="hrow"><span>'+t+'</span><small>'+i+'</small></div><b class="'+k+'">'+eur(v)+'</b></div>';
+ const h1='<div class="hk hero">'+
+  R('gr first','Frei verfügbar','<i class="dd">noch '+kal+' Tage</i><br>'+kd(c.ps)+' – '+kd(c.pe),ges,cls(ges).trim())+
+  R('bl','Nach Fixkosten',fo.length?'− '+eur(fs)+' offen':'alles abgebucht',nach,cls(nach).trim())+
+  R('rd','Aktuelles Bankkonto','ohne Abzüge',c.rest,cls(c.rest).trim())+'</div>';
+ const TR=(t,v,sm,x)=>'<div class="trow"><div><span>'+t+'</span><small>'+sm+'</small>'+(x||'')+'</div><b class="'+cls(v).trim()+'">'+eur(v)+'</b></div>';
+ const tiles='<div class="card tday">'+TR(c.fr?'Morgen zum Ausgeben':'Zum Ausgeben heute',c.fr?c.proTag:c.heute,c.fr?'heute ist Sonntag, Läden zu':'von '+eur(c.proTag)+' Tagesbudget',zp)+
+  TR('Wochenbudget',c.fr?c.proTag*wk2:c.woche,(c.fr?'ab Montag':'bis Sonntag')+' · Basis '+eur(S.b),zp)+
+  TR('Heute ausgegeben',c.heuteAus,'im Tagesbudget')+'</div>';
  const wkc='<div class="card wk"><h2>Diese Woche<small>Strich = Tagesbudget</small></h2><div class="week"><u style="bottom:'+(c.proTag/mx*H+16)+'px"></u>'+wb+'</div></div>';
- $('#v-home').innerHTML='<div class="hero3">'+h1+h2+h3+'</div><div class="mid"><div class="g2">'+tiles+'</div><div class="rt">'+fc+zc+'</div></div><div class="low">'+wkc+'<div class="card cc in"><h2>Einblicke</h2>'+ins+'</div></div>';
+ $('#v-home').innerHTML='<div class="hero3">'+h1+'</div><div class="mid">'+tiles+'<div class="rt">'+fc+zc+'</div></div><div class="low"><div class="card cc in"><h2>Einblicke</h2>'+ins+'</div></div>';
 }
 
 /* ---------- Verlauf ---------- */
@@ -284,8 +307,8 @@ function stats(){
  let sm=0,grad=cats.map(([k,v])=>{const a=sm/tot*100;sm+=v;return(CATS[k]||'#aaa')+' '+a+'% '+sm/tot*100+'%'}).join(',');
  let g='<div class="card"><h2>Verteilung<small>'+eur(tot)+'</small></h2>';
  if(!cats.length)g+='<div class="empty">In diesem Monat gibt es keine Ausgaben.</div>';
- else{g+='<div class="donut" style="background:conic-gradient('+grad+')"><div>'+eur(tot)+'</div></div>';
-  cats.forEach(([k,v])=>g+='<div class="row"><span class="dot" style="background:'+CATS[k]+'">'+k[0]+'</span><div>'+k+'<br><span class="mu">'+Math.round(v/tot*100)+' %</span></div><b>'+eur(v)+'</b></div>')}
+ else{g+='<div class="vt"><div class="donut" style="background:conic-gradient('+grad+')"><div>'+eur(tot)+'</div></div><div>';
+  cats.forEach(([k,v])=>g+='<div class="row"><span class="dot" style="background:'+CATS[k]+'">'+k[0]+'</span><div>'+k+'<br><span class="mu">'+Math.round(v/tot*100)+' %</span></div><b>'+eur(v)+'</b></div>');g+='</div></div>'}
  g+='</div>';
  const N=+c.pe.slice(8),last=vm===cur()?+today().slice(8):N,mxv=Math.max(c.tot,c.ausPlan,1);let cum=0,pts=[],pl=[];
  const X=i=>12+(i-1)/(N-1)*300,Y=v=>124-v/mxv*112;
@@ -299,8 +322,7 @@ function stats(){
   (pts.length?(vm===cur()?'<line x1="'+lp[0].toFixed(1)+'" x2="'+lp[0].toFixed(1)+'" y1="12" y2="124" stroke="#4ade80" stroke-opacity=".35" stroke-dasharray="3 3"/>':'')+
   '<path d="M'+pts[0][0].toFixed(1)+',124 L'+ln+' L'+lp[0].toFixed(1)+',124 Z" fill="url(#ag)"/><polyline points="'+ln+'" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
   '<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="9" fill="#4ade80" fill-opacity=".22"/><circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="4.5" fill="#4ade80" stroke="var(--s1)" stroke-width="2"/>':'')+'</svg>'+
-  '<div class="chips" style="margin-top:12px"><div class="chip"><span>Im Tagesbudget</span><b>'+eur(c.ausPlan)+'</b></div><div class="chip"><span>Plan bis heute</span><b>'+eur(pg)+'</b></div><div class="chip"><span>'+(diff>0?'Drüber':'Drunter')+'</span><b class="'+(diff>0?'neg':'pos')+'">'+eur(Math.abs(diff))+'</b></div></div>'+
-  '<div class="mu" style="margin-top:10px">Einmalige Posten zählen hier nicht mit.</div></div>';
+  '</div>';
  const y=vm.slice(0,4),ms=[];for(let i=1;i<=12;i++)ms.push(sum(S.ex.filter(x=>x.d.slice(0,7)===y+'-'+p2(i)),x=>x.b)+pm(y+'-'+p2(i)));
  const used=ms.filter(v=>v>0),mm=Math.max(1,...ms);
  g+='<div class="card"><h2>Jahr '+y+'<small>Ø '+(used.length?eur(sum(used,v=>v)/used.length):'–')+' pro Monat mit Daten</small></h2><div class="ybar">'+ms.map((v,i)=>'<div>'+(v?Math.round(v):'')+'<i style="height:'+(v/mm*60)+'px"></i>'+'JFMAMJJASOND'[i]+'</div>').join('')+'</div><button class="btn g" style="margin-top:14px" onclick="yv=\''+y+'\';yearView();go(\'year\',\'stats\')">Jahresübersicht öffnen ›</button></div>';
@@ -350,7 +372,7 @@ function sets(){
  '<div class="card"><h2>Design</h2><label for="dfa">Farbe der Umrandung</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select><div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
  '<div class="card"><h2>PC-Server</h2><div class="mu" style="margin-bottom:6px">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App woanders, trag hier die Adresse deines PCs ein.</div><input type="text" id="srv" value="'+esc(server)+'" placeholder="https://…"><button class="btn g" onclick="setSrv()">Adresse speichern</button></div>'+
  '<div class="card"><h2>Sicherung</h2><button class="btn g" onclick="expo()">Daten als Datei speichern</button><input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)"><button class="btn g" style="margin-top:8px" onclick="$(\'#imp\').click()">Sicherung laden</button><div class="mu" style="margin-top:8px">Die Daten liegen nur in diesem Browser auf diesem Gerät.</div></div>'+
- '<div class="card"><h2>So liest du die Kacheln</h2><div class="mu" style="line-height:1.55;font-size:14px"><b style="color:var(--tx)">Noch übrig diesen Monat:</b> dein Kontostand heute. Fixkosten wie WLAN sind noch drin, bis sie abgebucht werden.<br><b style="color:var(--tx)">Heute frei:</b> was du heute noch ausgeben darfst. Gibst du mehr aus, sinkt es an den Folgetagen.<br><b style="color:var(--tx)">Wochenbudget:</b> was bis Sonntag noch frei ist.<br><b style="color:var(--tx)">Heute ausgegeben:</b> deine Ausgaben von heute im Tagesbudget.<br><b style="color:var(--tx)">In diesem Monat ausgegeben:</b> alles, auch einmalige Posten.<br><b style="color:var(--tx)">Einmalig:</b> Posten wie ein Geschenk. Sie senken den Kontostand, aber nicht das Tagesbudget.</div></div>';
+ '<div class="card"><h2>So liest du die Kacheln</h2><div class="mu" style="line-height:1.55;font-size:14px"><b style="color:var(--tx)">Aktuelles Bankkonto:</b> dein Kontostand heute. Fixkosten wie WLAN sind noch drin, bis sie abgebucht werden.<br><b style="color:var(--tx)">Heute frei:</b> was du heute noch ausgeben darfst. Gibst du mehr aus, sinkt es an den Folgetagen.<br><b style="color:var(--tx)">Wochenbudget:</b> was bis Sonntag noch frei ist.<br><b style="color:var(--tx)">Heute ausgegeben:</b> deine Ausgaben von heute im Tagesbudget.<br><b style="color:var(--tx)">Einmalig:</b> Posten wie ein Geschenk. Sie senken den Kontostand, aber nicht das Tagesbudget.</div></div>';
 }
 function addFix(){const b=num($('#fb').value);if(b<=0)return;pushFix(S.fix.concat([{id:uid(),n:$('#fn').value.trim(),b:r2(b),t:Math.min(31,Math.max(0,Math.round(num($('#ft').value))))}]))}
 function addZus(){const b=num($('#zb').value),d=$('#zd').value;if(b<=0||!d)return;pushZus(S.zus.concat([{id:uid(),d,b:r2(b),n:$('#zn').value.trim()}]))}
