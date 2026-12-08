@@ -147,10 +147,24 @@ html[data-k=schweb] :is(.hero,.tile,.card,.hk){background:rgba(255,255,255,.065)
 html[data-k=schweb] .chip{background:rgba(255,255,255,.06)!important;border:0!important;box-shadow:0 4px 10px rgba(0,0,0,.35)!important}
 html[data-r=rund] :is(.hero,.tile,.card,.hk){border-radius:34px!important}html[data-r=rund] .chip{border-radius:22px!important}
 html[data-r=eckig] :is(.hero,.tile,.card,.hk,.chip){border-radius:0!important}
+/* v10: Handy – Hintergrund und Kacheln farblich abgestimmt (Farbe folgt der Farbauswahl) */
+html[data-k=schweb],html[data-k=schweb] body,html[data-k=schweb] header{background:color-mix(in srgb,var(--c1) 30%,#0b0b0f)!important}
+html[data-k=schweb] :is(.hero,.tile,.card,.hk){background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--c2) 44%,#0b0b0f)!important}
+html[data-k=schweb] .chip{background:color-mix(in srgb,var(--c2) 56%,#0b0b0f)!important}
+html[data-k=schweb] nav{background:color-mix(in srgb,var(--c2) 52%,#0b0b0f)}
+html[data-k=schweb] .donut div,html[data-k=schweb] .sheet>div{background:color-mix(in srgb,var(--c2) 44%,#0b0b0f)}
+.hr{display:flex;align-items:center;gap:8px}
+.lamp{background:none;border:1px solid var(--ln);border-radius:99px;width:36px;height:28px;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.pal{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:14px;left:14px;max-width:420px;margin-left:auto;z-index:8;display:none;grid-template-columns:repeat(6,1fr);gap:12px;padding:16px;background:color-mix(in srgb,var(--c2) 50%,#0b0b0f);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px #000b;border-radius:var(--pr,0)}
+.pal.on{display:grid}
+.sw2{aspect-ratio:1;border-radius:50%;border:3px solid;cursor:pointer;padding:0}
+.sw2.on{outline:2px solid #fff;outline-offset:2px}
+.pn{grid-column:1/-1;text-align:center;font-size:14px;color:var(--tx)}
+html[data-r=rund] .pal{--pr:24px}
 </style>
 </head>
 <body>
-<header><h1>Mein Budget</h1><span class="pill" id="pill"></span></header>
+<header><h1>Mein Budget</h1><div class="hr"><button class="lamp" id="lamp" aria-label="Farben wechseln">💡</button><span class="pill" id="pill"></span></div></header><div class="pal" id="pal"></div>
 
 <main>
 <section class="view on" id="v-home"></section>
@@ -179,13 +193,13 @@ html[data-r=eckig] :is(.hero,.tile,.card,.hk,.chip){border-radius:0!important}
 </div></div>
 
 <script>
-const PALS={taube:{n:'Taubenblau',c:['#36465a','#26303a'],a:'#8fb0d6'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},mauve:{n:'Mauve',c:['#443a4d','#2f2734'],a:'#c6aad6'},schiefer:{n:'Schiefer-Lila',c:['#3a3950','#272633'],a:'#a9a7e3'},rubin:{n:'Rubin-Grau',c:['#3f2730','#2a1a1f'],a:'#dc8fa0'},saphir:{n:'Saphirblau',c:['#274778','#172a4b'],a:'#7aaae8'},graphit:{n:'Graphit',c:['#44464c','#2b2c30'],a:'#bfc2cc'},amethyst:{n:'Amethyst',c:['#52347a','#33204a'],a:'#b896ea'},bronze:{n:'Bronze',c:['#66543a','#40332a'],a:'#cfb98f'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
+const PALS={taube:{n:'Taubenblau',c:['#36465a','#26303a'],a:'#8fb0d6'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},mauve:{n:'Mauve',c:['#443a4d','#2f2734'],a:'#c6aad6'},schiefer:{n:'Schiefer-Lila',c:['#3a3950','#272633'],a:'#a9a7e3'},rubin:{n:'Rubin-Grau',c:['#3f2730','#2a1a1f'],a:'#dc8fa0'},saphir:{n:'Saphirblau',c:['#274778','#172a4b'],a:'#7aaae8'},graphit:{n:'Graphit',c:['#44464c','#2b2c30'],a:'#bfc2cc'},amethyst:{n:'Amethyst',c:['#52347a','#33204a'],a:'#b896ea'},bronze:{n:'Bronze',c:['#66543a','#40332a'],a:'#cfb98f'},violett:{n:'Violett',c:['#4a3b78','#2e2349'],a:'#a99cf0'},indigo:{n:'Indigo',c:['#3a3f7a','#242850'],a:'#8f9bf0'},orchidee:{n:'Orchidee',c:['#5e3a6e','#3b2347'],a:'#d49be8'},beere:{n:'Beere',c:['#6a2f58','#431f38'],a:'#e58fc6'},pflaume:{n:'Pflaume',c:['#51304a','#341f31'],a:'#d89ac8'},weinrot:{n:'Weinrot',c:['#6a2a3a','#431b26'],a:'#f08a9f'},daemmerung:{n:'Dämmerung',c:['#473a7a','#1f3340'],a:'#a9a0f0'},beerenblau:{n:'Beerenblau',c:['#5a3478','#26305a'],a:'#c19af0'},nachtblau:{n:'Nachtblau',c:['#2c3a63','#1b2442'],a:'#9aa8e8'},petrol:{n:'Petrol',c:['#275a62','#183a40'],a:'#7fd0d8'},tanne:{n:'Tannengrün',c:['#2f5a49','#1e3a30'],a:'#7fd1ac'},salbei:{n:'Salbei',c:['#46594a','#2d3a31'],a:'#b3d1b6'},terrakotta:{n:'Terrakotta',c:['#6b4034','#442a22'],a:'#eba58f'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
 function designOpts(){const o=(M,cur)=>Object.keys(M).map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+M[k]+'</option>').join('');return '<label for="dks">Kachel-Stil</label><select id="dks" onchange="setDesign(\'kachel\',this.value)">'+o(KS,S.kachel||DEF.kachel)+'</select><label for="dkr">Ecken</label><select id="dkr" onchange="setDesign(\'ecken\',this.value)">'+o(ER,S.ecken||'std')+'</select>'}
 function applyDesign(){const p=PALS[S.farbe],r=document.documentElement;r.style.setProperty('--c2',p.c[0]);r.style.setProperty('--c1',p.c[1]);r.style.setProperty('--ac',p.a);r.dataset.s=S.stil;r.dataset.k=S.kachel||DEF.kachel;r.dataset.r=S.ecken||'std'}
 function setDesign(k,v){S[k]=v;save();applyDesign()}
 const K='mb2',CATS={Essen:'#6ee7b7',Tabak:'#b8a2ff','Getränke':'#60c8ff',Kosmetik:'#ff9ec7',Geschenke:'#ff7b8c',Sonstiges:'#a3b1c6'};
 const TC=['#6ee7b7','#ffb454','#60c8ff','#b8a2ff'],PAL=['#6ee7b7','#ffb454','#60c8ff','#b8a2ff','#ff9ec7','#ff8a9a','#5eead4','#f4d35e'];
-const DEF={b:400,so:1,fix:[],zus:[],ex:[],kt:null,stil:'d3',farbe:'taube',kachel:'rand',ecken:'std',tc:TC};const KS={rand:'Mit Umrandung',inset:'Eingedrückt',schweb:'Schwebend, ohne Rand'},ER={std:'Normal',rund:'Stark gerundet',eckig:'Eckig'};
+const DEF={b:400,so:1,fix:[],zus:[],ex:[],kt:null,stil:'d3',farbe:'taube',kachel:'schweb',ecken:'eckig',tc:TC};const KS={rand:'Mit Umrandung',inset:'Eingedrückt',schweb:'Schwebend, ohne Rand'},ER={std:'Normal',rund:'Stark gerundet',eckig:'Eckig'};
 let Q=[];try{Q=JSON.parse(localStorage.getItem('mb2q'))||[]}catch(e){}
 let S=load(),tab='home',yv=new Date().getFullYear()+'',sel='Essen',st='',busy=0,tm=0,server=(localStorage.getItem('budget2_server')||'').replace(/\/+$/,'');
 function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)))}catch(e){o=Object.assign({},DEF)}if(!PALS[o.farbe])o.farbe='taube';if(!STILE[o.stil])o.stil='d3';return o}
@@ -378,7 +392,7 @@ function sets(){
  '<div class="card"><h2>Fixkosten<small>'+eur(sum(S.fix,x=>x.b))+'</small></h2>'+f+'<div class="g3" style="margin-top:8px"><input type="text" id="fn" placeholder="Name"><input type="text" inputmode="decimal" id="fb" placeholder="€"><input type="text" inputmode="numeric" id="ft" placeholder="Tag"></div><button class="btn g" onclick="addFix()">Fixkosten hinzufügen</button></div>'+
  '<div class="card"><h2>Zusätzliches Geld</h2><div class="mu" style="margin-bottom:6px">Zählt erst ab dem Tag, an dem es eingeht.</div>'+z+'<div class="g3" style="margin-top:8px;grid-template-columns:1.3fr 1fr 1fr"><input type="date" id="zd" value="'+h+'"><input type="text" inputmode="decimal" id="zb" placeholder="€"><input type="text" id="zn" placeholder="Notiz"></div><button class="btn g" onclick="addZus()">Hinzufügen</button></div>'+
  '<div class="card"><h2>Konto abgleichen</h2><label>Kontostand laut Bank (€)</label><input type="text" inputmode="decimal" id="ks" value="'+(S.kt?String(k.s).replace('.',','):'')+'"><label>Noch nicht abgebucht (€)</label><input type="text" inputmode="decimal" id="ka" value="'+(S.kt&&k.a?String(k.a).replace('.',','):'')+'"><button class="btn" onclick="op({op:\'konto\',k:{stand:num($(\'#ks\').value),abzug:num($(\'#ka\').value),datum:today()}});sets()">Abgleichen</button>'+(S.kt?'<div class="mu" style="margin:8px 0">Stand vom '+kd(k.d)+'. Nach neuen Ausgaben bitte neu abgleichen.</div>':'')+kr+'</div>'+
- '<div class="card"><h2>Design</h2><label for="dfa">Farbe der Umrandung</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select>'+designOpts()+'<div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
+ '<div class="card"><h2>Design</h2><label for="dfa">Farbe</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select>'+designOpts()+'<div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
  '<div class="card"><h2>PC-Server</h2><div class="mu" style="margin-bottom:6px">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App woanders, trag hier die Adresse deines PCs ein.</div><input type="text" id="srv" value="'+esc(server)+'" placeholder="https://…"><button class="btn g" onclick="setSrv()">Adresse speichern</button></div>'+
  '<div class="card"><h2>Sicherung</h2><button class="btn g" onclick="expo()">Daten als Datei speichern</button><input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)"><button class="btn g" style="margin-top:8px" onclick="$(\'#imp\').click()">Sicherung laden</button><div class="mu" style="margin-top:8px">Die Daten liegen nur in diesem Browser auf diesem Gerät.</div></div>'+
  '<div class="card"><h2>So liest du die Kacheln</h2><div class="mu" style="line-height:1.55;font-size:14px"><b style="color:var(--tx)">Aktuelles Bankkonto:</b> dein Kontostand heute. Fixkosten wie WLAN sind noch drin, bis sie abgebucht werden.<br><b style="color:var(--tx)">Heute frei:</b> was du heute noch ausgeben darfst. Gibst du mehr aus, sinkt es an den Folgetagen.<br><b style="color:var(--tx)">Wochenbudget:</b> was bis Sonntag noch frei ist.<br><b style="color:var(--tx)">Heute ausgegeben:</b> deine Ausgaben von heute im Tagesbudget.<br><b style="color:var(--tx)">Einmalig:</b> Posten wie ein Geschenk. Sie senken den Kontostand, aber nicht das Tagesbudget.</div></div>';
@@ -402,6 +416,9 @@ function render(){applyDesign();home();list();stats();yearView();pillSet()}
 function go(t,nb){tab=t;const n=nb||t;document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===n));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='set')sets();scrollTo(0,0)}
 document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function palUI(){$('#pal').innerHTML=Object.keys(PALS).map(k=>'<button class="sw2'+(S.farbe===k?' on':'')+'" title="'+PALS[k].n+'" style="background:linear-gradient(135deg,'+PALS[k].c[0]+','+PALS[k].c[1]+');border-color:'+PALS[k].a+'" onclick="setDesign(\'farbe\',\''+k+'\');palUI()"></button>').join('')+'<div class="pn">'+PALS[S.farbe].n+'</div>'}
+$('#lamp').onclick=e=>{e.stopPropagation();const p=$('#pal');p.classList.toggle('on');palUI()};
+document.addEventListener('click',e=>{if(!e.composedPath().includes($('#pal')))$('#pal').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox')addEx();if(e.key==='Escape')closeSheet()});
 if('serviceWorker' in navigator&&/QtWebEngine/.test(navigator.userAgent)){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()))}else if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 render();sync();setInterval(()=>{if(!document.hidden)sync()},server?30000:5000);
