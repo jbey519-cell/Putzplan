@@ -139,6 +139,14 @@ html[data-s] .hero,html[data-s] .tile,html[data-s] .card,html[data-s] .hk,html[d
 .vt .donut{width:104px;height:104px;margin:0;flex:none}.vt .donut div{width:66px;height:66px;font-size:12px}
 .vt>div:last-child{flex:1;min-width:0}
 .vt .row{padding:6px 0}.vt .dot{width:28px;height:28px;font-size:12px;border-radius:10px}
+
+/* v9: Kachel-Stil und Ecken wählbar */
+html[data-k=inset] :is(.hero,.tile,.card,.hk){background:rgba(0,0,0,.26)!important;border:0!important;box-shadow:inset 4px 4px 11px rgba(0,0,0,.6),inset -3px -3px 9px rgba(255,255,255,.05)!important}
+html[data-k=inset] .chip{background:rgba(0,0,0,.2)!important;border:0!important;box-shadow:inset 2px 2px 6px rgba(0,0,0,.5)!important}
+html[data-k=schweb] :is(.hero,.tile,.card,.hk){background:rgba(255,255,255,.065)!important;border:0!important;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)!important}
+html[data-k=schweb] .chip{background:rgba(255,255,255,.06)!important;border:0!important;box-shadow:0 4px 10px rgba(0,0,0,.35)!important}
+html[data-r=rund] :is(.hero,.tile,.card,.hk){border-radius:34px!important}html[data-r=rund] .chip{border-radius:22px!important}
+html[data-r=eckig] :is(.hero,.tile,.card,.hk,.chip){border-radius:0!important}
 </style>
 </head>
 <body>
@@ -172,11 +180,12 @@ html[data-s] .hero,html[data-s] .tile,html[data-s] .card,html[data-s] .hk,html[d
 
 <script>
 const PALS={taube:{n:'Taubenblau',c:['#36465a','#26303a'],a:'#8fb0d6'},altrosa:{n:'Altrosa',c:['#53393e','#3a2b2e'],a:'#dba7b0'},mauve:{n:'Mauve',c:['#443a4d','#2f2734'],a:'#c6aad6'},schiefer:{n:'Schiefer-Lila',c:['#3a3950','#272633'],a:'#a9a7e3'},rubin:{n:'Rubin-Grau',c:['#3f2730','#2a1a1f'],a:'#dc8fa0'},saphir:{n:'Saphirblau',c:['#274778','#172a4b'],a:'#7aaae8'},graphit:{n:'Graphit',c:['#44464c','#2b2c30'],a:'#bfc2cc'},amethyst:{n:'Amethyst',c:['#52347a','#33204a'],a:'#b896ea'},bronze:{n:'Bronze',c:['#66543a','#40332a'],a:'#cfb98f'}},STILE={inset:'Eingedrückt',d3:'3D-Kacheln',flat:'Flache Kacheln'};
-function applyDesign(){const p=PALS[S.farbe],r=document.documentElement;r.style.setProperty('--c2',p.c[0]);r.style.setProperty('--c1',p.c[1]);r.style.setProperty('--ac',p.a);r.dataset.s=S.stil}
+function designOpts(){const o=(M,cur)=>Object.keys(M).map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+M[k]+'</option>').join('');return '<label for="dks">Kachel-Stil</label><select id="dks" onchange="setDesign(\'kachel\',this.value)">'+o(KS,S.kachel||DEF.kachel)+'</select><label for="dkr">Ecken</label><select id="dkr" onchange="setDesign(\'ecken\',this.value)">'+o(ER,S.ecken||'std')+'</select>'}
+function applyDesign(){const p=PALS[S.farbe],r=document.documentElement;r.style.setProperty('--c2',p.c[0]);r.style.setProperty('--c1',p.c[1]);r.style.setProperty('--ac',p.a);r.dataset.s=S.stil;r.dataset.k=S.kachel||DEF.kachel;r.dataset.r=S.ecken||'std'}
 function setDesign(k,v){S[k]=v;save();applyDesign()}
 const K='mb2',CATS={Essen:'#6ee7b7',Tabak:'#b8a2ff','Getränke':'#60c8ff',Kosmetik:'#ff9ec7',Geschenke:'#ff7b8c',Sonstiges:'#a3b1c6'};
 const TC=['#6ee7b7','#ffb454','#60c8ff','#b8a2ff'],PAL=['#6ee7b7','#ffb454','#60c8ff','#b8a2ff','#ff9ec7','#ff8a9a','#5eead4','#f4d35e'];
-const DEF={b:400,so:1,fix:[],zus:[],ex:[],kt:null,stil:'d3',farbe:'taube',tc:TC};
+const DEF={b:400,so:1,fix:[],zus:[],ex:[],kt:null,stil:'d3',farbe:'taube',kachel:'rand',ecken:'std',tc:TC};const KS={rand:'Mit Umrandung',inset:'Eingedrückt',schweb:'Schwebend, ohne Rand'},ER={std:'Normal',rund:'Stark gerundet',eckig:'Eckig'};
 let Q=[];try{Q=JSON.parse(localStorage.getItem('mb2q'))||[]}catch(e){}
 let S=load(),tab='home',yv=new Date().getFullYear()+'',sel='Essen',st='',busy=0,tm=0,server=(localStorage.getItem('budget2_server')||'').replace(/\/+$/,'');
 function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)))}catch(e){o=Object.assign({},DEF)}if(!PALS[o.farbe])o.farbe='taube';if(!STILE[o.stil])o.stil='d3';return o}
@@ -369,7 +378,7 @@ function sets(){
  '<div class="card"><h2>Fixkosten<small>'+eur(sum(S.fix,x=>x.b))+'</small></h2>'+f+'<div class="g3" style="margin-top:8px"><input type="text" id="fn" placeholder="Name"><input type="text" inputmode="decimal" id="fb" placeholder="€"><input type="text" inputmode="numeric" id="ft" placeholder="Tag"></div><button class="btn g" onclick="addFix()">Fixkosten hinzufügen</button></div>'+
  '<div class="card"><h2>Zusätzliches Geld</h2><div class="mu" style="margin-bottom:6px">Zählt erst ab dem Tag, an dem es eingeht.</div>'+z+'<div class="g3" style="margin-top:8px;grid-template-columns:1.3fr 1fr 1fr"><input type="date" id="zd" value="'+h+'"><input type="text" inputmode="decimal" id="zb" placeholder="€"><input type="text" id="zn" placeholder="Notiz"></div><button class="btn g" onclick="addZus()">Hinzufügen</button></div>'+
  '<div class="card"><h2>Konto abgleichen</h2><label>Kontostand laut Bank (€)</label><input type="text" inputmode="decimal" id="ks" value="'+(S.kt?String(k.s).replace('.',','):'')+'"><label>Noch nicht abgebucht (€)</label><input type="text" inputmode="decimal" id="ka" value="'+(S.kt&&k.a?String(k.a).replace('.',','):'')+'"><button class="btn" onclick="op({op:\'konto\',k:{stand:num($(\'#ks\').value),abzug:num($(\'#ka\').value),datum:today()}});sets()">Abgleichen</button>'+(S.kt?'<div class="mu" style="margin:8px 0">Stand vom '+kd(k.d)+'. Nach neuen Ausgaben bitte neu abgleichen.</div>':'')+kr+'</div>'+
- '<div class="card"><h2>Design</h2><label for="dfa">Farbe der Umrandung</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select><div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
+ '<div class="card"><h2>Design</h2><label for="dfa">Farbe der Umrandung</label><select id="dfa" onchange="setDesign(\'farbe\',this.value)">'+Object.keys(PALS).map(k=>'<option value="'+k+'"'+(S.farbe===k?' selected':'')+'>'+PALS[k].n+'</option>').join('')+'</select>'+designOpts()+'<div class="mu">Wird auf diesem Gerät gespeichert.</div></div>'+
  '<div class="card"><h2>PC-Server</h2><div class="mu" style="margin-bottom:6px">Leer lassen, wenn du diese Seite direkt vom PC-Server öffnest. Liegt die App woanders, trag hier die Adresse deines PCs ein.</div><input type="text" id="srv" value="'+esc(server)+'" placeholder="https://…"><button class="btn g" onclick="setSrv()">Adresse speichern</button></div>'+
  '<div class="card"><h2>Sicherung</h2><button class="btn g" onclick="expo()">Daten als Datei speichern</button><input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)"><button class="btn g" style="margin-top:8px" onclick="$(\'#imp\').click()">Sicherung laden</button><div class="mu" style="margin-top:8px">Die Daten liegen nur in diesem Browser auf diesem Gerät.</div></div>'+
  '<div class="card"><h2>So liest du die Kacheln</h2><div class="mu" style="line-height:1.55;font-size:14px"><b style="color:var(--tx)">Aktuelles Bankkonto:</b> dein Kontostand heute. Fixkosten wie WLAN sind noch drin, bis sie abgebucht werden.<br><b style="color:var(--tx)">Heute frei:</b> was du heute noch ausgeben darfst. Gibst du mehr aus, sinkt es an den Folgetagen.<br><b style="color:var(--tx)">Wochenbudget:</b> was bis Sonntag noch frei ist.<br><b style="color:var(--tx)">Heute ausgegeben:</b> deine Ausgaben von heute im Tagesbudget.<br><b style="color:var(--tx)">Einmalig:</b> Posten wie ein Geschenk. Sie senken den Kontostand, aber nicht das Tagesbudget.</div></div>';
